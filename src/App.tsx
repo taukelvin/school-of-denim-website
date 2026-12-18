@@ -1,0 +1,343 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  BRAND_INFO,
+  CART_STORAGE_KEY,
+  DEFAULT_STORE_CONFIG,
+  STORE_CONFIG_STORAGE_KEY,
+  type StoreConfig,
+} from './config/brand';
+import { CATALOGUE_PRODUCTS, type Product, type ProductCategory } from './data/catalogue';
+import {
+  buildProductEnquiryMessage,
+  buildWhatsAppUrl,
+  type CartItem,
+} from './utils/whatsapp';
+import { Navbar, type PageRoute } from './components/Navbar';
+import { Footer } from './components/Footer';
+import { ProductModal } from './components/ProductModal';
+import { CartDrawer } from './components/CartDrawer';
+import { WhatsAppIcon } from './components/WhatsAppIcon';
+import { HomePage } from './pages/HomePage';
+import { ShopPage } from './pages/ShopPage';
+import { CustomPage } from './pages/CustomPage';
+import { StoryPage } from './pages/StoryPage';
+import { ContactPage } from './pages/ContactPage';
+
+const ROUTE_SEO: Record<PageRoute, { title: string; description: string; path: string }> = {
+  home: {
+    title: 'School of Denim – Bulawayo Denim Fashion & Custom Clothing',
+    description:
+      'Shop original denim jeans, jorts, patchwork pieces, and two-piece sets from School of Denim in Bulawayo, Zimbabwe. Order directly via WhatsApp.',
+    path: '/',
+  },
+  shop: {
+    title: 'Shop Catalogue – School of Denim Bulawayo',
+    description:
+      'Explore jeans, jorts, patchwork denim, two-piece outfits, and custom-order denim jackets and shirts from School of Denim. Prices listed in USD.',
+    path: '/#shop',
+  },
+  custom: {
+    title: 'Custom Denim – School of Denim Zimbabwe',
+    description:
+      'Enquire about customised jeans, jorts, jackets, shirts, and reconstructed patchwork denim made to order in Bulawayo, Zimbabwe.',
+    path: '/#custom',
+  },
+  story: {
+    title: 'Our Story – School of Denim',
+    description:
+      'Read how founder Andile Khumalo grew School of Denim in Bulawayo from thrifting jeans in April 2024 to tailoring denim clothing in October 2025.',
+    path: '/#story',
+  },
+  contact: {
+    title: 'Contact – School of Denim Bulawayo',
+    description:
+      'Contact School of Denim in Bulawayo, Zimbabwe via WhatsApp for orders, sizing questions, and custom denim enquiries.',
+    path: '/#contact',
+  },
+};
+
+function parseRouteFromHash(): PageRoute {
+  const hash = window.location.hash.replace(/^#/, '').split('?')[0].toLowerCase();
+  if (hash === 'shop' || hash === 'custom' || hash === 'story' || hash === 'contact' || hash === 'home') {
+    return hash;
+  }
+  return 'home';
+}
+
+function loadStoreConfig(): StoreConfig {
+  try {
+    const raw = localStorage.getItem(STORE_CONFIG_STORAGE_KEY);
+    if (!raw) return DEFAULT_STORE_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<StoreConfig>;
+    return {
+      whatsappNumber: BRAND_INFO.officialWhatsAppDigits,
+      instagramUrl: typeof parsed.instagramUrl === 'string' ? parsed.instagramUrl : '',
+      tiktokUrl: typeof parsed.tiktokUrl === 'string' ? parsed.tiktokUrl : '',
+      facebookUrl: typeof parsed.facebookUrl === 'string' ? parsed.facebookUrl : '',
+    };
+  } catch {
+    return DEFAULT_STORE_CONFIG;
+  }
+}
+
+function loadSavedBag(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Array<{ id: string; quantity: number }>;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((entry) => {
+        const product = CATALOGUE_PRODUCTS.find((p) => p.id === entry.id);
+        if (!product || product.isEnquiryOnly) return null;
+        const qty = Math.max(1, Math.min(20, Number(entry.quantity) || 1));
+        return { product, quantity: qty };
+      })
+      .filter((item): item is CartItem => item !== null);
+  } catch {
+    return [];
+  }
+}
+
+export default function App() {
+  const [currentPage, setCurrentPage] = useState<PageRoute>(() => parseRouteFromHash());
+  const [shopCategory, setShopCategory] = useState<'All' | ProductCategory>('All');
+  const [storeConfig, setStoreConfig] = useState<StoreConfig>(() => loadStoreConfig());
+  const [bagItems, setBagItems] = useState<CartItem[]>(() => loadSavedBag());
+  const [bagOpen, setBagOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Sync URL hash changes (browser back/forward)
+  useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentPage(parseRouteFromHash());
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Update per-page SEO title & meta tags dynamically
+  useEffect(() => {
+    const seo = ROUTE_SEO[currentPage];
+    document.title = seo.title;
+
+    const updateMeta = (selector: string, attr: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, content);
+    };
+    updateMeta('meta[name="description"]', 'content', seo.description);
+    updateMeta('meta[property="og:title"]', 'content', seo.title);
+    updateMeta('meta[property="og:description"]', 'content', seo.description);
+    updateMeta('meta[name="twitter:title"]', 'content', seo.title);
+    updateMeta('meta[name="twitter:description"]', 'content', seo.description);
+    updateMeta('link[rel="canonical"]', 'href', `${BRAND_INFO.domain}${seo.path}`);
+  }, [currentPage]);
+
+  // Persist bag to localStorage
+  useEffect(() => {
+    try {
+      const compact = bagItems.map((item) => ({ id: item.product.id, quantity: item.quantity }));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(compact));
+    } catch {
+      // Ignore storage quota errors silently
+    }
+  }, [bagItems]);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === message ? null : prev));
+    }, 2400);
+  }, []);
+
+  const handleNavigate = useCallback((page: PageRoute, category?: 'All' | ProductCategory) => {
+    if (category) {
+      setShopCategory(category);
+    }
+    setCurrentPage(page);
+    const nextHash = `#${page}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSaveStoreConfig = useCallback((next: StoreConfig) => {
+    setStoreConfig(next);
+    try {
+      localStorage.setItem(STORE_CONFIG_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleSendWhatsApp = useCallback((message: string) => {
+    const url = buildWhatsAppUrl(BRAND_INFO.officialWhatsAppDigits, message);
+    if (!url) return;
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  }, []);
+
+  const handleAddToBag = useCallback(
+    (product: Product, quantity = 1) => {
+      if (product.isEnquiryOnly) {
+        handleSendWhatsApp(buildProductEnquiryMessage(product, 1));
+        return;
+      }
+      setBagItems((prev) => {
+        const existing = prev.find((item) => item.product.id === product.id);
+        if (existing) {
+          return prev.map((item) =>
+            item.product.id === product.id
+              ? { ...item, quantity: Math.min(20, item.quantity + quantity) }
+              : item,
+          );
+        }
+        return [...prev, { product, quantity }];
+      });
+      showToast(`Added ${product.name} to bag`);
+    },
+    [handleSendWhatsApp, showToast],
+  );
+
+  const handleUpdateQuantity = useCallback((productId: string, delta: number) => {
+    setBagItems((prev) =>
+      prev
+        .map((item) =>
+          item.product.id === productId
+            ? { ...item, quantity: item.quantity + delta }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  }, []);
+
+  const handleRemoveItem = useCallback((productId: string) => {
+    setBagItems((prev) => prev.filter((item) => item.product.id !== productId));
+  }, []);
+
+  const handleClearBag = useCallback(() => {
+    setBagItems([]);
+  }, []);
+
+  const handleWhatsAppProduct = useCallback(
+    (product: Product, quantity = 1) => {
+      handleSendWhatsApp(buildProductEnquiryMessage(product, quantity));
+    },
+    [handleSendWhatsApp],
+  );
+
+  const handleGeneralWhatsApp = useCallback(() => {
+    handleSendWhatsApp(BRAND_INFO.defaultWhatsAppMessage);
+  }, [handleSendWhatsApp]);
+
+  const floatingWhatsAppHref = `${BRAND_INFO.officialWhatsAppBaseUrl}?text=${encodeURIComponent(
+    BRAND_INFO.defaultWhatsAppMessage,
+  )}`;
+
+  const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#090B0D] text-white">
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={(page) => handleNavigate(page)}
+        bagCount={bagCount}
+        onOpenBag={() => setBagOpen(true)}
+      />
+
+      <main className="flex-1">
+        {currentPage === 'home' && (
+          <HomePage
+            onNavigate={handleNavigate}
+            onViewProduct={setSelectedProduct}
+            onAddToBag={(product) => handleAddToBag(product, 1)}
+            onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
+            onGeneralWhatsApp={handleGeneralWhatsApp}
+          />
+        )}
+
+        {currentPage === 'shop' && (
+          <ShopPage
+            activeCategory={shopCategory}
+            onCategoryChange={setShopCategory}
+            onViewProduct={setSelectedProduct}
+            onAddToBag={(product) => handleAddToBag(product, 1)}
+            onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
+            onGeneralWhatsApp={handleGeneralWhatsApp}
+          />
+        )}
+
+        {currentPage === 'custom' && (
+          <CustomPage onSendWhatsApp={handleSendWhatsApp} />
+        )}
+
+        {currentPage === 'story' && (
+          <StoryPage
+            onNavigate={(page) => handleNavigate(page)}
+            onGeneralWhatsApp={handleGeneralWhatsApp}
+          />
+        )}
+
+        {currentPage === 'contact' && (
+          <ContactPage
+            storeConfig={storeConfig}
+            onSaveStoreConfig={handleSaveStoreConfig}
+            onSendWhatsApp={handleSendWhatsApp}
+          />
+        )}
+      </main>
+
+      <Footer
+        storeConfig={storeConfig}
+        onNavigate={(page) => handleNavigate(page)}
+        onGeneralWhatsApp={handleGeneralWhatsApp}
+      />
+
+      <ProductModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToBag={handleAddToBag}
+        onWhatsApp={handleWhatsAppProduct}
+      />
+
+      <CartDrawer
+        open={bagOpen}
+        onClose={() => setBagOpen(false)}
+        items={bagItems}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onClearBag={handleClearBag}
+        onCheckoutWhatsApp={handleSendWhatsApp}
+      />
+
+      {/* Functional Floating WhatsApp Shortcut */}
+      <a
+        href={floatingWhatsAppHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Chat with ${BRAND_INFO.founder} on WhatsApp at ${BRAND_INFO.officialPhoneDisplay}`}
+        title={`WhatsApp ${BRAND_INFO.officialPhoneDisplay}`}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-13 h-13 rounded-full bg-[#25D366] hover:bg-[#1EBE5B] text-[#051A0D] shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <WhatsAppIcon className="w-6 h-6" />
+      </a>
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-22 right-5 z-50 px-5 py-3 bg-[#171A1D] border border-white/[0.15] text-sm text-white shadow-xl"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,100 @@
+import { Plus } from 'lucide-react';
+import type { Product } from '../data/catalogue';
+import { GarmentVisual } from './GarmentVisual';
+import { WhatsAppIcon } from './WhatsAppIcon';
+
+interface ProductCardProps {
+  product: Product;
+  onView: (product: Product) => void;
+  onAddToBag: (product: Product) => void;
+  onWhatsApp: (product: Product) => void;
+  priority?: boolean;
+}
+
+export function ProductCard({
+  product,
+  onView,
+  onAddToBag,
+  onWhatsApp,
+  priority = false,
+}: ProductCardProps) {
+  return (
+    <article className="group flex flex-col bg-[#111417] border border-white/[0.07] hover:border-white/[0.18] transition-all duration-200 hover:-translate-y-0.5">
+      {/* Uniform 3:4 portrait visual */}
+      <button
+        type="button"
+        onClick={() => onView(product)}
+        aria-label={`View ${product.name}`}
+        className="relative block w-full aspect-[3/4] overflow-hidden bg-[#171A1D] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#5C7FA3]"
+      >
+        <GarmentVisual product={product} priority={priority} />
+      </button>
+
+      {/* Clean unboxed editorial metadata + aligned price baseline */}
+      <div className="flex flex-col flex-1 p-4 sm:p-5 gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-[#A5A5A5] mb-1">
+              <span>{product.category}</span>
+              {product.isEnquiryOnly && (
+                <>
+                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span>Custom order</span>
+                </>
+              )}
+            </p>
+            <h3 className="font-sans text-[15px] sm:text-base font-semibold text-white leading-snug tracking-[0.005em]">
+              <button
+                type="button"
+                onClick={() => onView(product)}
+                className="text-left hover:text-[#89ABC9] transition-colors cursor-pointer"
+              >
+                {product.name}
+              </button>
+            </h3>
+          </div>
+
+          <p className="font-mono text-[14px] sm:text-[15px] tabular-nums text-white shrink-0 pt-0.5">
+            {product.isEnquiryOnly ? (
+              <span className="font-sans text-xs text-[#89ABC9]">Enquiry</span>
+            ) : (
+              product.priceLabel
+            )}
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-auto pt-3 border-t border-white/[0.07] flex items-center gap-2">
+          {!product.isEnquiryOnly ? (
+            <button
+              type="button"
+              onClick={() => onAddToBag(product)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.10] rounded-sm transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C7FA3]"
+            >
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Add to Bag</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onView(product)}
+              className="flex-1 inline-flex items-center justify-center h-10 px-3 text-xs font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.10] rounded-sm transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C7FA3]"
+            >
+              View Details
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onWhatsApp(product)}
+            aria-label={`Order or enquire about ${product.name} on WhatsApp`}
+            className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 text-xs font-semibold text-[#051A0D] bg-[#25D366] hover:bg-[#1EBE5B] rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+          >
+            <WhatsAppIcon className="w-3.5 h-3.5" />
+            <span>WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
