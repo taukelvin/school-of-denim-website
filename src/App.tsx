@@ -34,33 +34,33 @@ interface RouteSeoMeta {
 
 const ROUTE_SEO: Record<string, RouteSeoMeta> = {
   [APP_ROUTES.home]: {
-    title: 'School of Denim – Bulawayo Denim Fashion & Custom Clothing',
+    title: 'School of Denim | Premium Denim Clothing in Zimbabwe',
     description:
-      'Shop original denim jeans, jorts, patchwork pieces, and two-piece sets from School of Denim in Bulawayo, Zimbabwe. Order directly via WhatsApp.',
+      'Discover School of Denim, your destination for quality denim clothing in Zimbabwe. Explore our denim collection, custom denim options and unique styles.',
     canonicalPath: '/',
   },
   [APP_ROUTES.catalogue]: {
-    title: 'Catalogue – School of Denim Bulawayo',
+    title: 'Denim Clothing Catalogue | School of Denim Zimbabwe',
     description:
-      'Browse jeans, jorts, patchwork denim, two-piece outfits, and custom-order denim jackets and shirts from School of Denim in Bulawayo. Prices listed in USD.',
+      'Explore the School of Denim catalogue featuring quality denim clothing and styles. Discover our collection and find denim that matches your style.',
     canonicalPath: '/catalogue',
   },
   [APP_ROUTES.custom]: {
-    title: 'Custom Denim – School of Denim Zimbabwe',
+    title: 'Custom Denim Clothing | Made to Your Style | School of Denim',
     description:
-      'Enquire about customised jeans, jorts, jackets, shirts, and reconstructed patchwork denim made to order in Bulawayo, Zimbabwe.',
+      'Explore custom denim clothing from School of Denim. Discover personalised denim options designed around your preferred style, fit and individuality.',
     canonicalPath: '/custom-denim',
   },
   [APP_ROUTES.story]: {
-    title: 'Our Story – School of Denim',
+    title: 'Our Story | School of Denim Zimbabwe',
     description:
-      'Read how founder Andile Khumalo grew School of Denim in Bulawayo from thrifting jeans in April 2024 to tailoring denim clothing in October 2025.',
+      'Discover the story behind School of Denim, our passion for denim and our commitment to bringing distinctive denim clothing and style to Zimbabwe.',
     canonicalPath: '/our-story',
   },
   [APP_ROUTES.contact]: {
-    title: 'Contact – School of Denim Bulawayo',
+    title: 'Contact School of Denim | Zimbabwe',
     description:
-      'Contact Andile Khumalo at School of Denim in Bulawayo, Zimbabwe via WhatsApp (+263 78 909 3123), telephone, or email (schoolofdenimbyo@gmail.com).',
+      'Get in touch with School of Denim for catalogue enquiries, custom denim requests and customer assistance. Connect with our team in Zimbabwe.',
     canonicalPath: '/contact',
   },
 };
@@ -162,6 +162,7 @@ export default function App() {
     upsertMeta('meta[property="og:url"]', 'content', canonicalUrl);
     upsertMeta('meta[property="og:title"]', 'content', seo.title);
     upsertMeta('meta[property="og:description"]', 'content', seo.description);
+    upsertMeta('meta[name="twitter:url"]', 'content', canonicalUrl);
     upsertMeta('meta[name="twitter:title"]', 'content', seo.title);
     upsertMeta('meta[name="twitter:description"]', 'content', seo.description);
     upsertMeta('link[rel="canonical"]', 'href', canonicalUrl);
