@@ -1,12 +1,3 @@
-export interface StoreConfig {
-  /** Official School of Denim WhatsApp number in international format with no + or spaces. */
-  whatsappNumber: string;
-  /** Optional verified social account URLs — only rendered publicly when provided. */
-  instagramUrl: string;
-  tiktokUrl: string;
-  facebookUrl: string;
-}
-
 export const BRAND_INFO = {
   name: 'School of Denim',
   founder: 'Andile Khumalo',
@@ -14,8 +5,6 @@ export const BRAND_INFO = {
   location: 'Bulawayo, Zimbabwe',
   domain: 'https://schoolofdenim.co.zw',
   hostname: 'schoolofdenim.co.zw',
-  registrar: 'OneDomain',
-  defaultNameservers: ['ns1.newserverbox.com', 'ns2.newserverbox.com'],
   startedDate: 'April 2024',
   sewingMachineDate: 'October 2025',
   currency: 'USD',
@@ -29,17 +18,6 @@ export const BRAND_INFO = {
     'Hello Andile, I found School of Denim through your website. I would like to enquire about your denim products.',
 } as const;
 
-/**
- * Official static configuration for deployment to schoolofdenim.co.zw.
- */
-export const DEFAULT_STORE_CONFIG: StoreConfig = {
-  whatsappNumber: BRAND_INFO.officialWhatsAppDigits,
-  instagramUrl: '',
-  tiktokUrl: '',
-  facebookUrl: '',
-};
-
-export const STORE_CONFIG_STORAGE_KEY = 'school_of_denim_store_config_v1';
 export const CART_STORAGE_KEY = 'school_of_denim_bag_v1';
 
 /** Verified hero & atelier photographs generated for School of Denim */

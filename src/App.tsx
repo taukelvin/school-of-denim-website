@@ -3,9 +3,6 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   BRAND_INFO,
   CART_STORAGE_KEY,
-  DEFAULT_STORE_CONFIG,
-  STORE_CONFIG_STORAGE_KEY,
-  type StoreConfig,
 } from './config/brand';
 import { CATALOGUE_PRODUCTS, type Product } from './data/catalogue';
 import {
@@ -76,21 +73,6 @@ const LEGACY_HASH_REDIRECTS: Record<string, string> = {
   '#contact': APP_ROUTES.contact,
 };
 
-function loadStoreConfig(): StoreConfig {
-  try {
-    const raw = localStorage.getItem(STORE_CONFIG_STORAGE_KEY);
-    if (!raw) return DEFAULT_STORE_CONFIG;
-    const parsed = JSON.parse(raw) as Partial<StoreConfig>;
-    return {
-      whatsappNumber: BRAND_INFO.officialWhatsAppDigits,
-      instagramUrl: typeof parsed.instagramUrl === 'string' ? parsed.instagramUrl : '',
-      tiktokUrl: typeof parsed.tiktokUrl === 'string' ? parsed.tiktokUrl : '',
-      facebookUrl: typeof parsed.facebookUrl === 'string' ? parsed.facebookUrl : '',
-    };
-  } catch {
-    return DEFAULT_STORE_CONFIG;
-  }
-}
 
 function loadSavedBag(): CartItem[] {
   try {
@@ -120,7 +102,6 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [storeConfig, setStoreConfig] = useState<StoreConfig>(() => loadStoreConfig());
   const [bagItems, setBagItems] = useState<CartItem[]>(() => loadSavedBag());
   const [bagOpen, setBagOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -185,14 +166,6 @@ export default function App() {
     }, 2400);
   }, []);
 
-  const handleSaveStoreConfig = useCallback((next: StoreConfig) => {
-    setStoreConfig(next);
-    try {
-      localStorage.setItem(STORE_CONFIG_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
 
   const handleSendWhatsApp = useCallback((message: string) => {
     const url = buildWhatsAppUrl(BRAND_INFO.officialWhatsAppDigits, message);
@@ -303,19 +276,13 @@ export default function App() {
           />
           <Route
             path={APP_ROUTES.contact}
-            element={
-              <ContactPage
-                storeConfig={storeConfig}
-                onSaveStoreConfig={handleSaveStoreConfig}
-                onSendWhatsApp={handleSendWhatsApp}
-              />
-            }
+            element={<ContactPage onSendWhatsApp={handleSendWhatsApp} />}
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
 
-      <Footer storeConfig={storeConfig} onGeneralWhatsApp={handleGeneralWhatsApp} />
+      <Footer onGeneralWhatsApp={handleGeneralWhatsApp} />
 
       <ProductModal
         product={selectedProduct}

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone } from 'lucide-react';
-import { BRAND_INFO, type StoreConfig } from '../config/brand';
+import { BRAND_INFO } from '../config/brand';
 import { APP_ROUTES, type PagePath } from './Navbar';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
-  storeConfig: StoreConfig;
   onGeneralWhatsApp: () => void;
 }
 
@@ -17,12 +16,7 @@ const FOOTER_LINKS: Array<[PagePath, string]> = [
   [APP_ROUTES.contact, 'Contact'],
 ];
 
-export function Footer({ storeConfig, onGeneralWhatsApp }: FooterProps) {
-  const socials = [
-    { label: 'Instagram', url: storeConfig.instagramUrl.trim() },
-    { label: 'TikTok', url: storeConfig.tiktokUrl.trim() },
-    { label: 'Facebook', url: storeConfig.facebookUrl.trim() },
-  ].filter((item) => /^https?:\/\//i.test(item.url));
+export function Footer({ onGeneralWhatsApp }: FooterProps) {
 
   return (
     <footer className="bg-[#090B0D] border-t border-white/[0.08] mt-auto">
@@ -108,22 +102,6 @@ export function Footer({ storeConfig, onGeneralWhatsApp }: FooterProps) {
               <p className="pt-1">{BRAND_INFO.location}</p>
               <p className="font-mono text-xs text-white/70">{BRAND_INFO.hostname}</p>
             </div>
-
-            {socials.length > 0 && (
-              <div className="pt-3 flex flex-wrap gap-4 text-sm">
-                {socials.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white hover:text-[#89ABC9] underline underline-offset-4 transition-colors"
-                  >
-                    {social.label}
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
