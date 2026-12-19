@@ -1,12 +1,12 @@
 import { ArrowRight, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { BRAND_INFO, EDITORIAL_IMAGES } from '../config/brand';
 import { CATALOGUE_PRODUCTS, type Product, type ProductCategory } from '../data/catalogue';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
-import type { PageRoute } from '../components/Navbar';
+import { APP_ROUTES } from '../components/Navbar';
 
 interface HomePageProps {
-  onNavigate: (page: PageRoute, category?: 'All' | ProductCategory) => void;
   onViewProduct: (product: Product) => void;
   onAddToBag: (product: Product) => void;
   onWhatsAppProduct: (product: Product) => void;
@@ -22,7 +22,6 @@ const CATEGORY_LINKS: Array<{ category: ProductCategory; label: string; note: st
 ];
 
 export function HomePage({
-  onNavigate,
   onViewProduct,
   onAddToBag,
   onWhatsAppProduct,
@@ -65,22 +64,20 @@ export function HomePage({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onNavigate('shop', 'All')}
-                className="inline-flex items-center justify-center gap-2 h-12 px-7 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+              <Link
+                to={APP_ROUTES.catalogue}
+                className="inline-flex items-center justify-center gap-2 h-12 px-7 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Shop Collection</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </Link>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('custom')}
-                className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-white bg-[#090B0D]/60 hover:bg-[#171A1D] border border-white/25 rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+              <Link
+                to={APP_ROUTES.custom}
+                className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-white bg-[#090B0D]/60 hover:bg-[#171A1D] border border-white/25 rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Custom Denim</span>
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -95,14 +92,13 @@ export function HomePage({
               Signature Pieces
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'All')}
-            className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-[#89ABC9] transition-colors cursor-pointer self-start sm:self-auto"
+          <Link
+            to={APP_ROUTES.catalogue}
+            className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-[#89ABC9] transition-colors self-start sm:self-auto"
           >
             <span>View full catalogue</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </Link>
         </div>
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
@@ -123,11 +119,10 @@ export function HomePage({
           <p className="text-xs text-[#A5A5A5] mb-5">Browse by category</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             {CATEGORY_LINKS.map((item) => (
-              <button
+              <Link
                 key={item.category}
-                type="button"
-                onClick={() => onNavigate('shop', item.category)}
-                className="group text-left p-5 bg-[#111417] hover:bg-[#171A1D] border border-white/[0.07] hover:border-white/[0.20] transition-colors cursor-pointer"
+                to={`${APP_ROUTES.catalogue}?category=${encodeURIComponent(item.category)}`}
+                className="group text-left p-5 bg-[#111417] hover:bg-[#171A1D] border border-white/[0.07] hover:border-white/[0.20] transition-colors"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-2xl font-medium tracking-[0.02em] text-white group-hover:text-[#89ABC9] transition-colors">
@@ -136,7 +131,7 @@ export function HomePage({
                   <ArrowRight className="w-4 h-4 text-[#A5A5A5] group-hover:text-white transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
                 <p className="mt-2 text-xs text-[#A5A5A5]">{item.note}</p>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -148,7 +143,7 @@ export function HomePage({
           <div className="relative min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] overflow-hidden bg-[#171A1D]">
             <img
               src={EDITORIAL_IMAGES.atelier}
-              alt="Tailor hands guiding raw indigo denim under a sewing machine needle alongside shears and brass rivets on a workshop table"
+              alt="Young designer hands guiding raw indigo denim under a sewing machine needle alongside shears and brass rivets on a workshop table"
               loading="lazy"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-[22%_85%] scale-[1.14] origin-bottom-left"
@@ -168,20 +163,18 @@ export function HomePage({
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
-              <button
-                type="button"
-                onClick={() => onNavigate('story')}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+              <Link
+                to={APP_ROUTES.story}
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Read Our Story</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('custom')}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-medium text-white bg-transparent hover:bg-[#171A1D] border border-white/[0.18] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+              </Link>
+              <Link
+                to={APP_ROUTES.custom}
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-medium text-white bg-transparent hover:bg-[#171A1D] border border-white/[0.18] rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Enquire About Custom Work</span>
-              </button>
+              </Link>
             </div>
           </div>
         </div>

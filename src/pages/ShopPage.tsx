@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import {
   CATALOGUE_PRODUCTS,
@@ -10,8 +11,6 @@ import { ProductCard } from '../components/ProductCard';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 
 interface ShopPageProps {
-  activeCategory: 'All' | ProductCategory;
-  onCategoryChange: (cat: 'All' | ProductCategory) => void;
   onViewProduct: (product: Product) => void;
   onAddToBag: (product: Product) => void;
   onWhatsAppProduct: (product: Product) => void;
@@ -20,16 +19,31 @@ interface ShopPageProps {
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 
+function parseCategoryParam(value: string | null): 'All' | ProductCategory {
+  if (!value) return 'All';
+  const match = CATEGORY_FILTERS.find((cat) => cat.toLowerCase() === value.toLowerCase());
+  return match ?? 'All';
+}
+
 export function ShopPage({
-  activeCategory,
-  onCategoryChange,
   onViewProduct,
   onAddToBag,
   onWhatsAppProduct,
   onGeneralWhatsApp,
 }: ShopPageProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeCategory = parseCategoryParam(searchParams.get('category'));
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
+
+  const handleCategoryChange = (cat: 'All' | ProductCategory) => {
+    if (cat === 'All') {
+      searchParams.delete('category');
+      setSearchParams(searchParams, { replace: true });
+    } else {
+      setSearchParams({ category: cat }, { replace: true });
+    }
+  };
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -95,7 +109,7 @@ export function ShopPage({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => onCategoryChange(cat)}
+                onClick={() => handleCategoryChange(cat)}
                 className={`h-10 px-4 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-white text-[#090B0D]'
@@ -163,7 +177,7 @@ export function ShopPage({
             type="button"
             onClick={() => {
               setSearchQuery('');
-              onCategoryChange('All');
+              handleCategoryChange('All');
             }}
             className="h-10 px-5 text-sm font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.12] rounded-sm cursor-pointer"
           >

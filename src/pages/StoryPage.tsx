@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { BRAND_INFO, EDITORIAL_IMAGES } from '../config/brand';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
-import type { PageRoute } from '../components/Navbar';
+import { APP_ROUTES } from '../components/Navbar';
 
 interface StoryPageProps {
-  onNavigate: (page: PageRoute) => void;
   onGeneralWhatsApp: () => void;
 }
 
@@ -31,7 +31,7 @@ const TIMELINE = [
   },
 ];
 
-export function StoryPage({ onNavigate, onGeneralWhatsApp }: StoryPageProps) {
+export function StoryPage({ onGeneralWhatsApp }: StoryPageProps) {
   return (
     <div className="flex flex-col">
       {/* Intro */}
@@ -113,14 +113,13 @@ export function StoryPage({ onNavigate, onGeneralWhatsApp }: StoryPageProps) {
               Based in {BRAND_INFO.location}, Andile personally leads every aspect of {BRAND_INFO.name}—from sourcing and customising denim pieces to tailoring original garments and speaking directly with customers through WhatsApp.
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('shop')}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors cursor-pointer"
+              <Link
+                to={APP_ROUTES.catalogue}
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors"
               >
                 <span>Shop the Collection</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={onGeneralWhatsApp}

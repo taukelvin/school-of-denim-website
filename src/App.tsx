@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   BRAND_INFO,
   CART_STORAGE_KEY,
@@ -6,13 +7,13 @@ import {
   STORE_CONFIG_STORAGE_KEY,
   type StoreConfig,
 } from './config/brand';
-import { CATALOGUE_PRODUCTS, type Product, type ProductCategory } from './data/catalogue';
+import { CATALOGUE_PRODUCTS, type Product } from './data/catalogue';
 import {
   buildProductEnquiryMessage,
   buildWhatsAppUrl,
   type CartItem,
 } from './utils/whatsapp';
-import { Navbar, type PageRoute } from './components/Navbar';
+import { APP_ROUTES, Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
@@ -22,47 +23,58 @@ import { ShopPage } from './pages/ShopPage';
 import { CustomPage } from './pages/CustomPage';
 import { StoryPage } from './pages/StoryPage';
 import { ContactPage } from './pages/ContactPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-const ROUTE_SEO: Record<PageRoute, { title: string; description: string; path: string }> = {
-  home: {
+interface RouteSeoMeta {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  robots?: string;
+}
+
+const ROUTE_SEO: Record<string, RouteSeoMeta> = {
+  [APP_ROUTES.home]: {
     title: 'School of Denim – Bulawayo Denim Fashion & Custom Clothing',
     description:
       'Shop original denim jeans, jorts, patchwork pieces, and two-piece sets from School of Denim in Bulawayo, Zimbabwe. Order directly via WhatsApp.',
-    path: '/',
+    canonicalPath: '/',
   },
-  shop: {
-    title: 'Shop Catalogue – School of Denim Bulawayo',
+  [APP_ROUTES.catalogue]: {
+    title: 'Catalogue – School of Denim Bulawayo',
     description:
-      'Explore jeans, jorts, patchwork denim, two-piece outfits, and custom-order denim jackets and shirts from School of Denim. Prices listed in USD.',
-    path: '/#shop',
+      'Browse jeans, jorts, patchwork denim, two-piece outfits, and custom-order denim jackets and shirts from School of Denim in Bulawayo. Prices listed in USD.',
+    canonicalPath: '/catalogue',
   },
-  custom: {
+  [APP_ROUTES.custom]: {
     title: 'Custom Denim – School of Denim Zimbabwe',
     description:
       'Enquire about customised jeans, jorts, jackets, shirts, and reconstructed patchwork denim made to order in Bulawayo, Zimbabwe.',
-    path: '/#custom',
+    canonicalPath: '/custom-denim',
   },
-  story: {
+  [APP_ROUTES.story]: {
     title: 'Our Story – School of Denim',
     description:
       'Read how founder Andile Khumalo grew School of Denim in Bulawayo from thrifting jeans in April 2024 to tailoring denim clothing in October 2025.',
-    path: '/#story',
+    canonicalPath: '/our-story',
   },
-  contact: {
+  [APP_ROUTES.contact]: {
     title: 'Contact – School of Denim Bulawayo',
     description:
-      'Contact School of Denim in Bulawayo, Zimbabwe via WhatsApp for orders, sizing questions, and custom denim enquiries.',
-    path: '/#contact',
+      'Contact Andile Khumalo at School of Denim in Bulawayo, Zimbabwe via WhatsApp (+263 78 909 3123), telephone, or email (schoolofdenimbyo@gmail.com).',
+    canonicalPath: '/contact',
   },
 };
 
-function parseRouteFromHash(): PageRoute {
-  const hash = window.location.hash.replace(/^#/, '').split('?')[0].toLowerCase();
-  if (hash === 'shop' || hash === 'custom' || hash === 'story' || hash === 'contact' || hash === 'home') {
-    return hash;
-  }
-  return 'home';
-}
+const LEGACY_HASH_REDIRECTS: Record<string, string> = {
+  '#home': APP_ROUTES.home,
+  '#shop': APP_ROUTES.catalogue,
+  '#catalogue': APP_ROUTES.catalogue,
+  '#custom': APP_ROUTES.custom,
+  '#custom-denim': APP_ROUTES.custom,
+  '#story': APP_ROUTES.story,
+  '#our-story': APP_ROUTES.story,
+  '#contact': APP_ROUTES.contact,
+};
 
 function loadStoreConfig(): StoreConfig {
   try {
@@ -99,40 +111,61 @@ function loadSavedBag(): CartItem[] {
   }
 }
 
+function normalizePathname(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '').toLowerCase() || '/';
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageRoute>(() => parseRouteFromHash());
-  const [shopCategory, setShopCategory] = useState<'All' | ProductCategory>('All');
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [storeConfig, setStoreConfig] = useState<StoreConfig>(() => loadStoreConfig());
   const [bagItems, setBagItems] = useState<CartItem[]>(() => loadSavedBag());
   const [bagOpen, setBagOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Sync URL hash changes (browser back/forward)
+  // Redirect any legacy hash URLs (#shop, #custom, #story, #contact) to clean paths
   useEffect(() => {
-    const handleHashChange = () => {
-      setCurrentPage(parseRouteFromHash());
-    };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+    const legacyTarget = LEGACY_HASH_REDIRECTS[location.hash.toLowerCase()];
+    if (legacyTarget) {
+      navigate(legacyTarget, { replace: true });
+    }
+  }, [location.hash, navigate]);
 
-  // Update per-page SEO title & meta tags dynamically
+  // Scroll to top when navigating between independent pages
   useEffect(() => {
-    const seo = ROUTE_SEO[currentPage];
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
+  // Update per-page SEO title, description, canonical URL, Open Graph & Twitter tags
+  useEffect(() => {
+    const normalized = normalizePathname(location.pathname);
+    const seo = ROUTE_SEO[normalized] ?? {
+      title: 'Page Not Found – School of Denim',
+      description: 'The requested page could not be found on School of Denim.',
+      canonicalPath: normalized,
+      robots: 'noindex, nofollow',
+    };
+    const canonicalUrl = `${BRAND_INFO.domain}${seo.canonicalPath}`;
+
     document.title = seo.title;
 
-    const updateMeta = (selector: string, attr: string, content: string) => {
+    const upsertMeta = (selector: string, attr: string, content: string) => {
       const el = document.querySelector(selector);
       if (el) el.setAttribute(attr, content);
     };
-    updateMeta('meta[name="description"]', 'content', seo.description);
-    updateMeta('meta[property="og:title"]', 'content', seo.title);
-    updateMeta('meta[property="og:description"]', 'content', seo.description);
-    updateMeta('meta[name="twitter:title"]', 'content', seo.title);
-    updateMeta('meta[name="twitter:description"]', 'content', seo.description);
-    updateMeta('link[rel="canonical"]', 'href', `${BRAND_INFO.domain}${seo.path}`);
-  }, [currentPage]);
+
+    upsertMeta('meta[name="description"]', 'content', seo.description);
+    upsertMeta('meta[name="robots"]', 'content', seo.robots ?? 'index, follow');
+    upsertMeta('meta[property="og:url"]', 'content', canonicalUrl);
+    upsertMeta('meta[property="og:title"]', 'content', seo.title);
+    upsertMeta('meta[property="og:description"]', 'content', seo.description);
+    upsertMeta('meta[name="twitter:title"]', 'content', seo.title);
+    upsertMeta('meta[name="twitter:description"]', 'content', seo.description);
+    upsertMeta('link[rel="canonical"]', 'href', canonicalUrl);
+  }, [location.pathname]);
 
   // Persist bag to localStorage
   useEffect(() => {
@@ -149,18 +182,6 @@ export default function App() {
     window.setTimeout(() => {
       setToast((prev) => (prev === message ? null : prev));
     }, 2400);
-  }, []);
-
-  const handleNavigate = useCallback((page: PageRoute, category?: 'All' | ProductCategory) => {
-    if (category) {
-      setShopCategory(category);
-    }
-    setCurrentPage(page);
-    const nextHash = `#${page}`;
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleSaveStoreConfig = useCallback((next: StoreConfig) => {
@@ -245,60 +266,55 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#090B0D] text-white">
-      <Navbar
-        currentPage={currentPage}
-        onNavigate={(page) => handleNavigate(page)}
-        bagCount={bagCount}
-        onOpenBag={() => setBagOpen(true)}
-      />
+      <Navbar bagCount={bagCount} onOpenBag={() => setBagOpen(true)} />
 
       <main className="flex-1">
-        {currentPage === 'home' && (
-          <HomePage
-            onNavigate={handleNavigate}
-            onViewProduct={setSelectedProduct}
-            onAddToBag={(product) => handleAddToBag(product, 1)}
-            onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
-            onGeneralWhatsApp={handleGeneralWhatsApp}
+        <Routes>
+          <Route
+            path={APP_ROUTES.home}
+            element={
+              <HomePage
+                onViewProduct={setSelectedProduct}
+                onAddToBag={(product) => handleAddToBag(product, 1)}
+                onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
+                onGeneralWhatsApp={handleGeneralWhatsApp}
+              />
+            }
           />
-        )}
-
-        {currentPage === 'shop' && (
-          <ShopPage
-            activeCategory={shopCategory}
-            onCategoryChange={setShopCategory}
-            onViewProduct={setSelectedProduct}
-            onAddToBag={(product) => handleAddToBag(product, 1)}
-            onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
-            onGeneralWhatsApp={handleGeneralWhatsApp}
+          <Route
+            path={APP_ROUTES.catalogue}
+            element={
+              <ShopPage
+                onViewProduct={setSelectedProduct}
+                onAddToBag={(product) => handleAddToBag(product, 1)}
+                onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
+                onGeneralWhatsApp={handleGeneralWhatsApp}
+              />
+            }
           />
-        )}
-
-        {currentPage === 'custom' && (
-          <CustomPage onSendWhatsApp={handleSendWhatsApp} />
-        )}
-
-        {currentPage === 'story' && (
-          <StoryPage
-            onNavigate={(page) => handleNavigate(page)}
-            onGeneralWhatsApp={handleGeneralWhatsApp}
+          <Route
+            path={APP_ROUTES.custom}
+            element={<CustomPage onSendWhatsApp={handleSendWhatsApp} />}
           />
-        )}
-
-        {currentPage === 'contact' && (
-          <ContactPage
-            storeConfig={storeConfig}
-            onSaveStoreConfig={handleSaveStoreConfig}
-            onSendWhatsApp={handleSendWhatsApp}
+          <Route
+            path={APP_ROUTES.story}
+            element={<StoryPage onGeneralWhatsApp={handleGeneralWhatsApp} />}
           />
-        )}
+          <Route
+            path={APP_ROUTES.contact}
+            element={
+              <ContactPage
+                storeConfig={storeConfig}
+                onSaveStoreConfig={handleSaveStoreConfig}
+                onSendWhatsApp={handleSendWhatsApp}
+              />
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
 
-      <Footer
-        storeConfig={storeConfig}
-        onNavigate={(page) => handleNavigate(page)}
-        onGeneralWhatsApp={handleGeneralWhatsApp}
-      />
+      <Footer storeConfig={storeConfig} onGeneralWhatsApp={handleGeneralWhatsApp} />
 
       <ProductModal
         product={selectedProduct}

@@ -1,25 +1,28 @@
+import { Link } from 'react-router-dom';
 import { Mail, Phone } from 'lucide-react';
 import { BRAND_INFO, type StoreConfig } from '../config/brand';
-import type { PageRoute } from './Navbar';
+import { APP_ROUTES, type PagePath } from './Navbar';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
   storeConfig: StoreConfig;
-  onNavigate: (page: PageRoute) => void;
   onGeneralWhatsApp: () => void;
 }
 
-export function Footer({ storeConfig, onNavigate, onGeneralWhatsApp }: FooterProps) {
+const FOOTER_LINKS: Array<[PagePath, string]> = [
+  [APP_ROUTES.home, 'Home'],
+  [APP_ROUTES.catalogue, 'Catalogue'],
+  [APP_ROUTES.custom, 'Custom Denim'],
+  [APP_ROUTES.story, 'Our Story'],
+  [APP_ROUTES.contact, 'Contact'],
+];
+
+export function Footer({ storeConfig, onGeneralWhatsApp }: FooterProps) {
   const socials = [
     { label: 'Instagram', url: storeConfig.instagramUrl.trim() },
     { label: 'TikTok', url: storeConfig.tiktokUrl.trim() },
     { label: 'Facebook', url: storeConfig.facebookUrl.trim() },
   ].filter((item) => /^https?:\/\//i.test(item.url));
-
-  const handleNav = (page: PageRoute) => {
-    onNavigate(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   return (
     <footer className="bg-[#090B0D] border-t border-white/[0.08] mt-auto">
@@ -27,16 +30,12 @@ export function Footer({ storeConfig, onNavigate, onGeneralWhatsApp }: FooterPro
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08]">
           {/* Brand column */}
           <div className="md:col-span-5 space-y-4">
-            <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNav('home');
-              }}
+            <Link
+              to={APP_ROUTES.home}
               className="inline-block font-display text-3xl font-semibold tracking-[0.06em] text-white"
             >
               {BRAND_INFO.name}
-            </a>
+            </Link>
             <p className="text-sm leading-relaxed text-[#A5A5A5] max-w-sm">
               Independent denim fashion label creating distinctive jeans, jorts, patchwork garments, matching sets, and custom reconstruction in {BRAND_INFO.location}.
             </p>
@@ -63,26 +62,11 @@ export function Footer({ storeConfig, onNavigate, onGeneralWhatsApp }: FooterPro
           <div className="md:col-span-3 space-y-3">
             <h3 className="text-xs font-semibold tracking-[0.06em] text-white">Explore</h3>
             <ul className="space-y-2.5 text-sm text-[#A5A5A5]">
-              {(
-                [
-                  ['home', 'Home'],
-                  ['shop', 'Shop Catalogue'],
-                  ['custom', 'Custom Denim'],
-                  ['story', 'Our Story'],
-                  ['contact', 'Contact'],
-                ] as Array<[PageRoute, string]>
-              ).map(([id, label]) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNav(id);
-                    }}
-                    className="hover:text-white transition-colors"
-                  >
+              {FOOTER_LINKS.map(([path, label]) => (
+                <li key={path}>
+                  <Link to={path} className="hover:text-white transition-colors">
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
