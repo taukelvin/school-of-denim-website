@@ -34,76 +34,76 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-soft-black/65 backdrop-blur-sm p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#0F1215] border border-white/[0.12] grid grid-cols-1 md:grid-cols-2"
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-canvas border border-hairline shadow-2xl grid grid-cols-1 md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close product view"
-          className="absolute top-3 right-3 z-20 inline-flex items-center justify-center w-10 h-10 bg-[#090B0D]/80 hover:bg-[#171A1D] text-white border border-white/[0.15] rounded-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5C7FA3]"
+          className="absolute top-3 right-3 z-20 inline-flex items-center justify-center w-10 h-10 bg-canvas/95 hover:bg-seafoam text-soft-black border border-hairline rounded-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-seafoam-ink"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Left: Garment Visual */}
-        <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[520px] bg-[#171A1D]">
+        <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[520px] bg-surface-subtle">
           <GarmentVisual product={product} priority />
         </div>
 
         {/* Right: Contiguous Purchase Module */}
-        <div className="flex flex-col p-6 sm:p-8 gap-6">
+        <div className="flex flex-col p-6 sm:p-8 gap-6 bg-canvas">
           <div>
-            <p className="text-xs text-[#A5A5A5] mb-2">
+            <p className="text-xs text-ink-muted mb-2">
               <span>School of Denim</span>
-              <span className="mx-1.5" aria-hidden="true">·</span>
+              <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
               <span>{product.category}</span>
               {product.isEnquiryOnly && (
                 <>
-                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
                   <span>Custom order</span>
                 </>
               )}
             </p>
             <h2
               id="product-modal-title"
-              className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-white leading-tight"
+              className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-soft-black leading-tight"
             >
               {product.name}
             </h2>
-            <p className="mt-3 font-mono text-xl tabular-nums text-white">
+            <p className="mt-3 font-mono text-xl tabular-nums text-soft-black">
               {product.isEnquiryOnly ? (
-                <span className="font-sans text-base font-medium text-[#89ABC9]">
+                <span className="font-sans text-base font-medium text-seafoam-ink">
                   Price on enquiry
                 </span>
               ) : (
                 <>
                   {product.priceLabel}{' '}
-                  <span className="font-sans text-xs text-[#A5A5A5] ml-1">USD</span>
+                  <span className="font-sans text-xs text-ink-muted ml-1">USD</span>
                 </>
               )}
             </p>
           </div>
 
-          <p className="text-sm sm:text-[15px] leading-relaxed text-[#C7CDD3]">
+          <p className="text-sm sm:text-[15px] leading-relaxed text-ink-body">
             {product.summary}
           </p>
 
-          <div className="border-t border-white/[0.08] pt-5">
-            <h3 className="text-xs font-semibold text-white mb-3 tracking-[0.04em]">
+          <div className="border-t border-hairline pt-5">
+            <h3 className="text-xs font-semibold text-soft-black mb-3 tracking-[0.04em]">
               Garment details
             </h3>
-            <ul className="space-y-2 text-sm text-[#A5A5A5]">
+            <ul className="space-y-2 text-sm text-ink-muted">
               {product.details.map((line) => (
                 <li key={line} className="flex items-start gap-2.5">
-                  <span className="mt-2 w-1.5 h-px bg-[#5C7FA3] shrink-0" aria-hidden="true" />
+                  <span className="mt-2 w-2 h-0.5 bg-seafoam shrink-0" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
@@ -111,25 +111,25 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
           </div>
 
           {!product.isEnquiryOnly && (
-            <div className="border-t border-white/[0.08] pt-5 flex items-center justify-between gap-4">
-              <span className="text-xs font-medium text-[#A5A5A5]">Quantity</span>
-              <div className="flex items-center border border-white/[0.15] rounded-sm">
+            <div className="border-t border-hairline pt-5 flex items-center justify-between gap-4">
+              <span className="text-xs font-medium text-ink-muted">Quantity</span>
+              <div className="flex items-center border border-hairline rounded-sm bg-canvas">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="inline-flex items-center justify-center w-10 h-10 text-white hover:bg-[#171A1D] cursor-pointer"
+                  className="inline-flex items-center justify-center w-10 h-10 text-soft-black hover:bg-seafoam-tint cursor-pointer"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-10 text-center font-mono text-sm tabular-nums text-white">
+                <span className="w-10 text-center font-mono text-sm tabular-nums text-soft-black">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(20, q + 1))}
                   aria-label="Increase quantity"
-                  className="inline-flex items-center justify-center w-10 h-10 text-white hover:bg-[#171A1D] cursor-pointer"
+                  className="inline-flex items-center justify-center w-10 h-10 text-soft-black hover:bg-seafoam-tint cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -158,14 +158,14 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
                   onAddToBag(product, quantity);
                   onClose();
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.12] rounded-sm transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 text-[#89ABC9]" aria-hidden="true" />
+                <ShoppingBag className="w-4 h-4 text-soft-black" aria-hidden="true" />
                 <span>Add {quantity > 1 ? `${quantity} items` : ''} to Bag</span>
               </button>
             )}
 
-            <p className="text-xs leading-relaxed text-[#A5A5A5] pt-1">
+            <p className="text-xs leading-relaxed text-ink-muted pt-1">
               {product.audienceNote} Order confirmation and payment arrangements are handled directly with School of Denim through WhatsApp.
             </p>
           </div>

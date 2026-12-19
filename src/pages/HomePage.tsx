@@ -32,7 +32,7 @@ export function HomePage({
   return (
     <div className="flex flex-col">
       {/* 1. Full-Width Dark Editorial Hero */}
-      <section className="relative w-full min-h-[76svh] sm:min-h-[82svh] flex items-end overflow-hidden bg-[#090B0D]">
+      <section className="relative w-full min-h-[76svh] sm:min-h-[82svh] flex items-end overflow-hidden bg-soft-black">
         <div className="absolute inset-0 overflow-hidden">
           <img
             src={EDITORIAL_IMAGES.hero}
@@ -42,31 +42,31 @@ export function HomePage({
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-[50%_92%] scale-[1.14] origin-bottom"
           />
-          {/* Measured dark scrim guaranteeing >= 4.5:1 contrast */}
+          {/* Uniform dark scrim guaranteeing >= 4.5:1 contrast over campaign photo */}
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#090B0D] via-[#090B0D]/55 to-[#090B0D]/20"
+            className="absolute inset-0 bg-soft-black/60"
             aria-hidden="true"
           />
         </div>
 
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16 lg:pb-20 pt-28">
           <div className="max-w-2xl">
-            <p className="text-xs sm:text-sm text-[#C7CDD3] mb-3 tracking-[0.04em]">
+            <p className="text-xs sm:text-sm text-canvas/90 mb-3 tracking-[0.04em]">
               <span>{BRAND_INFO.location}</span>
-              <span className="mx-2 text-[#5C7FA3]" aria-hidden="true">·</span>
+              <span className="mx-2 text-seafoam" aria-hidden="true">·</span>
               <span>Independent denim label</span>
             </p>
-            <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[0.02em] text-white [text-wrap:balance]">
+            <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[0.02em] text-canvas [text-wrap:balance]">
               Built from denim. Cut for individuality.
             </h1>
-            <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#D2D7DC] max-w-xl">
+            <p className="mt-5 text-sm sm:text-base leading-relaxed text-canvas/90 max-w-xl">
               Original jeans, jorts, patchwork garments, two-piece sets, and custom denim reconstruction designed and tailored by Andile Khumalo.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to={APP_ROUTES.catalogue}
-                className="inline-flex items-center justify-center gap-2 h-12 px-7 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 h-12 px-7 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Shop Collection</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -74,7 +74,7 @@ export function HomePage({
 
               <Link
                 to={APP_ROUTES.custom}
-                className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-white bg-[#090B0D]/60 hover:bg-[#171A1D] border border-white/25 rounded-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-canvas bg-soft-black/45 hover:bg-soft-black/70 border border-canvas/50 rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Custom Denim</span>
               </Link>
@@ -84,17 +84,17 @@ export function HomePage({
       </section>
 
       {/* 2. Featured Collection Grid */}
-      <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-22">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+      <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-22 bg-canvas">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-hairline">
           <div>
-            <p className="text-xs text-[#89ABC9] mb-2">Featured selection</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-white">
+            <p className="text-xs font-medium text-seafoam-ink mb-2">Featured selection</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-soft-black">
               Signature Pieces
             </h2>
           </div>
           <Link
             to={APP_ROUTES.catalogue}
-            className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-[#89ABC9] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-2 text-sm font-medium text-soft-black hover:text-seafoam-ink transition-colors self-start sm:self-auto"
           >
             <span>View full catalogue</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -115,22 +115,22 @@ export function HomePage({
         </div>
 
         {/* Clean Category Navigation Strip */}
-        <div className="mt-14 pt-10 border-t border-white/[0.08]">
-          <p className="text-xs text-[#A5A5A5] mb-5">Browse by category</p>
+        <div className="mt-14 pt-10 border-t border-hairline">
+          <p className="text-xs font-medium text-ink-muted mb-5">Browse by category</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             {CATEGORY_LINKS.map((item) => (
               <Link
                 key={item.category}
                 to={`${APP_ROUTES.catalogue}?category=${encodeURIComponent(item.category)}`}
-                className="group text-left p-5 bg-[#111417] hover:bg-[#171A1D] border border-white/[0.07] hover:border-white/[0.20] transition-colors"
+                className="group text-left p-5 bg-canvas hover:bg-seafoam-tint border border-hairline hover:border-seafoam transition-colors"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-2xl font-medium tracking-[0.02em] text-white group-hover:text-[#89ABC9] transition-colors">
+                  <span className="font-display text-2xl font-medium tracking-[0.02em] text-soft-black group-hover:text-seafoam-ink transition-colors">
                     {item.label}
                   </span>
-                  <ArrowRight className="w-4 h-4 text-[#A5A5A5] group-hover:text-white transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 text-ink-muted group-hover:text-seafoam-ink transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
-                <p className="mt-2 text-xs text-[#A5A5A5]">{item.note}</p>
+                <p className="mt-2 text-xs text-ink-muted">{item.note}</p>
               </Link>
             ))}
           </div>
@@ -138,9 +138,9 @@ export function HomePage({
       </section>
 
       {/* 3. Craft, Custom Denim & Founder Story Split */}
-      <section className="w-full bg-[#111417] border-y border-white/[0.08]">
+      <section className="w-full bg-surface-subtle border-y border-hairline">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 items-stretch">
-          <div className="relative min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] overflow-hidden bg-[#171A1D]">
+          <div className="relative min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] overflow-hidden bg-surface-subtle">
             <img
               src={EDITORIAL_IMAGES.atelier}
               alt="Young designer hands guiding raw indigo denim under a sewing machine needle alongside shears and brass rivets on a workshop table"
@@ -151,27 +151,27 @@ export function HomePage({
           </div>
 
           <div className="flex flex-col justify-center px-6 sm:px-10 lg:px-16 py-14 sm:py-18 lg:py-20">
-            <p className="text-xs text-[#89ABC9] mb-3">Our story &amp; craft</p>
-            <h2 className="font-display text-3xl sm:text-5xl font-semibold leading-[1.03] tracking-[0.02em] text-white [text-wrap:balance]">
+            <p className="text-xs font-medium text-seafoam-ink mb-3">Our story &amp; craft</p>
+            <h2 className="font-display text-3xl sm:text-5xl font-semibold leading-[1.03] tracking-[0.02em] text-soft-black [text-wrap:balance]">
               From thrifted denim in April 2024 to original tailoring.
             </h2>
-            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-[#C7CDD3] max-w-lg">
+            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-ink-body max-w-lg">
               School of Denim started when founder {BRAND_INFO.founder} began thrifting and reselling jeans in Bulawayo. Passion grew into customising pieces, and in October 2025 a sewing machine opened the door to constructing denim clothing from the ground up.
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-[#A5A5A5] max-w-lg">
+            <p className="mt-4 text-sm leading-relaxed text-ink-muted max-w-lg">
               Today every garment reflects creativity, craftsmanship, faith, and commitment — built for anyone who wants clothing with character.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
                 to={APP_ROUTES.story}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-[#090B0D] bg-white hover:bg-[#E5E8EC] rounded-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Read Our Story</span>
               </Link>
               <Link
                 to={APP_ROUTES.custom}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-medium text-white bg-transparent hover:bg-[#171A1D] border border-white/[0.18] rounded-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-medium text-soft-black bg-canvas hover:bg-seafoam-tint border border-soft-black/25 rounded-sm transition-colors whitespace-nowrap"
               >
                 <span>Enquire About Custom Work</span>
               </Link>
@@ -181,14 +181,14 @@ export function HomePage({
       </section>
 
       {/* 4. Focused WhatsApp Ordering CTA */}
-      <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-22">
-        <div className="p-8 sm:p-12 lg:p-14 bg-[#171A1D] border border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-22 bg-canvas">
+        <div className="p-8 sm:p-12 lg:p-14 bg-canvas border border-hairline border-l-4 border-l-seafoam flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
-            <p className="text-xs text-[#89ABC9] mb-2">Direct ordering</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-white [text-wrap:balance]">
+            <p className="text-xs font-medium text-seafoam-ink mb-2">Direct ordering</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-soft-black [text-wrap:balance]">
               Ready to order or request a custom piece?
             </h2>
-            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#A5A5A5]">
+            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-ink-muted">
               All orders, sizing checks, custom denim discussions, and payment arrangements are confirmed directly with {BRAND_INFO.name} via WhatsApp.
             </p>
           </div>
@@ -204,9 +204,9 @@ export function HomePage({
             </button>
             <a
               href={BRAND_INFO.officialPhoneHref}
-              className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-white bg-transparent hover:bg-[#23272C] border border-white/[0.15] rounded-sm transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-medium text-soft-black bg-canvas hover:bg-seafoam-tint border border-hairline rounded-sm transition-colors whitespace-nowrap"
             >
-              <Phone className="w-4 h-4 text-[#89ABC9]" aria-hidden="true" />
+              <Phone className="w-4 h-4 text-seafoam-ink" aria-hidden="true" />
               <span>Call {BRAND_INFO.officialPhoneDisplay}</span>
             </a>
           </div>

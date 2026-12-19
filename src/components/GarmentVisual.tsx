@@ -19,7 +19,7 @@ export function GarmentVisual({ product, className = '', priority = false }: Gar
 
   if (product.imageUrl && !imgFailed) {
     return (
-      <div className={`relative w-full h-full overflow-hidden bg-[#171A1D] ${className}`}>
+      <div className={`relative w-full h-full overflow-hidden bg-surface-subtle ${className}`}>
         <img
           src={product.imageUrl}
           alt={product.imageAlt}
@@ -50,70 +50,62 @@ interface DenimPatternPlateProps {
 
 const PLATE_PALETTES: Record<
   PlateStyle,
-  { bg: string; fillA: string; fillB: string; stitch: string; accent: string; spec: string }
+  { fillA: string; fillB: string; stitch: string; accent: string; spec: string }
 > = {
   jorts_light: {
-    bg: 'from-[#161B21] via-[#12161B] to-[#0D1014]',
     fillA: '#7F9FBD',
-    fillB: '#6E8EAC',
-    stitch: '#E2EBF2',
-    accent: '#9CBAD6',
+    fillB: '#6687A6',
+    stitch: '#FFFFFF',
+    accent: '#4F6E8A',
     spec: 'Light wash · Wide knee cut',
   },
   patched_denim_women: {
-    bg: 'from-[#14191F] via-[#11151A] to-[#0C0F13]',
     fillA: '#4A6885',
     fillB: '#2E4357',
-    stitch: '#D5E1EC',
-    accent: '#8FA8BF',
+    stitch: '#E8EFF5',
+    accent: '#73C9A5',
     spec: 'Medium wash · Geometric patch',
   },
   baggy_jorts_dark: {
-    bg: 'from-[#151719] via-[#111315] to-[#0B0D0F]',
-    fillA: '#282C30',
-    fillB: '#1D2024',
-    stitch: '#9DA5AD',
-    accent: '#59616A',
+    fillA: '#2E3538',
+    fillB: '#1E2326',
+    stitch: '#D5DEDA',
+    accent: '#5B6765',
     spec: 'Charcoal wash · Oversized volume',
   },
   customised_jeans_panel: {
-    bg: 'from-[#151B22] via-[#11161C] to-[#0C0F14]',
-    fillA: '#6E8EAB',
-    fillB: '#E2E6EA',
-    stitch: '#FFFFFF',
-    accent: '#4F6C87',
+    fillA: '#5E80A0',
+    fillB: '#FFFFFF',
+    stitch: '#171C1B',
+    accent: '#73C9A5',
     spec: 'Contrast outer panel splice',
   },
   customised_jorts_washed: {
-    bg: 'from-[#16181A] via-[#121416] to-[#0B0D0F]',
-    fillA: '#3B4046',
-    fillB: '#2B2F34',
-    stitch: '#C7CDD3',
-    accent: '#7D848C',
+    fillA: '#40494B',
+    fillB: '#2D3436',
+    stitch: '#E3EBE8',
+    accent: '#73C9A5',
     spec: 'Washed slate · Raw hem',
   },
   classic_jeans: {
-    bg: 'from-[#14171B] via-[#101316] to-[#0B0D0F]',
-    fillA: '#475D73',
-    fillB: '#384B5E',
-    stitch: '#D9C3B0',
+    fillA: '#425B73',
+    fillB: '#314559',
+    stitch: '#E6D6C5',
     accent: '#68829C',
     spec: 'Straight cut · Five-pocket',
   },
   denim_jackets_enquiry: {
-    bg: 'from-[#14191E] via-[#111418] to-[#0B0D0F]',
-    fillA: '#2F3F4F',
-    fillB: '#232F3B',
-    stitch: '#D4DCE4',
-    accent: '#5C7FA3',
+    fillA: '#2E4152',
+    fillB: '#22313F',
+    stitch: '#DCE4EC',
+    accent: '#73C9A5',
     spec: 'Custom draft · Made to enquiry',
   },
   denim_shirts_enquiry: {
-    bg: 'from-[#16191D] via-[#111418] to-[#0B0D0F]',
-    fillA: '#3C5166',
-    fillB: '#2C3D4E',
-    stitch: '#DCE4EC',
-    accent: '#7896B3',
+    fillA: '#3C5368',
+    fillB: '#2B3E50',
+    stitch: '#DCE6EC',
+    accent: '#73C9A5',
     spec: 'Tailored shirt · Made to enquiry',
   },
 };
@@ -123,25 +115,25 @@ function DenimPatternPlate({ style, title, className = '' }: DenimPatternPlatePr
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden bg-gradient-to-b ${palette.bg} denim-twill-surface flex flex-col justify-between p-5 ${className}`}
+      className={`relative w-full h-full overflow-hidden bg-surface-subtle denim-twill-surface flex flex-col justify-between p-5 ${className}`}
       role="img"
       aria-label={`${title} technical garment pattern plate`}
     >
       {/* Subtle architectural drafting hairlines */}
-      <div className="pointer-events-none absolute inset-4 border border-white/[0.06]" />
-      <div className="pointer-events-none absolute inset-x-4 top-1/2 border-t border-dashed border-white/[0.06]" />
+      <div className="pointer-events-none absolute inset-4 border border-soft-black/[0.08]" />
+      <div className="pointer-events-none absolute inset-x-4 top-1/2 border-t border-dashed border-soft-black/[0.08]" />
 
       {/* Quiet top note */}
-      <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.04em] text-[#A5A5A5] font-mono">
+      <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.04em] text-ink-muted font-mono">
         <span>Pattern study</span>
-        <Scissors className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+        <Scissors className="w-3.5 h-3.5 text-seafoam-ink" aria-hidden="true" />
       </div>
 
       {/* Bespoke garment construction silhouette */}
       <div className="relative z-10 flex-1 flex items-center justify-center py-4">
         <svg
           viewBox="0 0 220 260"
-          className="w-[74%] max-w-[205px] h-auto drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+          className="w-[74%] max-w-[205px] h-auto drop-shadow-[0_14px_22px_rgba(23,28,27,0.18)] transition-transform duration-500 ease-out group-hover:-translate-y-1"
           fill="none"
           aria-hidden="true"
         >
@@ -197,7 +189,7 @@ function DenimPatternPlate({ style, title, className = '' }: DenimPatternPlatePr
                 </>
               )}
               {/* Button */}
-              <circle cx="110" cy="52" r="4" fill="#D4D8DD" stroke="#171A1D" strokeWidth="1" />
+              <circle cx="110" cy="52" r="4" fill="#D4D8DD" stroke="#171C1B" strokeWidth="1" />
             </g>
           )}
 
@@ -243,7 +235,7 @@ function DenimPatternPlate({ style, title, className = '' }: DenimPatternPlatePr
               {[66, 90, 130, 154].map((x) => (
                 <rect key={x} x={x} y="18" width="4.5" height="20" fill={palette.fillB} stroke={palette.stitch} strokeWidth="0.9" />
               ))}
-              <circle cx="110" cy="29" r="3.8" fill="#D4D8DD" stroke="#171A1D" strokeWidth="1" />
+              <circle cx="110" cy="29" r="3.8" fill="#D4D8DD" stroke="#171C1B" strokeWidth="1" />
             </g>
           )}
 
@@ -300,9 +292,9 @@ function DenimPatternPlate({ style, title, className = '' }: DenimPatternPlatePr
       </div>
 
       {/* Quiet bottom specification */}
-      <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] text-[#A5A5A5] border-t border-white/[0.08] pt-3">
+      <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] text-ink-muted border-t border-soft-black/[0.10] pt-3">
         <span className="truncate">{palette.spec}</span>
-        <span className="font-mono shrink-0 text-white/70">Draft</span>
+        <span className="font-mono shrink-0 text-seafoam-ink font-medium">Draft</span>
       </div>
     </div>
   );

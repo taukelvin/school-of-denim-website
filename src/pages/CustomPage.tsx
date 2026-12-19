@@ -54,22 +54,22 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
   return (
     <div className="flex flex-col">
       {/* Header banner */}
-      <section className="relative w-full overflow-hidden border-b border-white/[0.08] bg-[#111417]">
+      <section className="relative w-full overflow-hidden border-b border-hairline bg-surface-subtle">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 px-4 sm:px-6 lg:px-10 py-14 sm:py-20 flex flex-col justify-center">
-            <p className="text-xs text-[#89ABC9] mb-3">Custom denim &amp; reconstruction</p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[0.98] tracking-[0.02em] text-white [text-wrap:balance]">
+            <p className="text-xs font-medium text-seafoam-ink mb-3">Custom denim &amp; reconstruction</p>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[0.98] tracking-[0.02em] text-soft-black [text-wrap:balance]">
               Tailored around your idea.
             </h1>
-            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-[#C7CDD3] max-w-xl">
+            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-ink-body max-w-xl">
               {BRAND_INFO.name} specialises in customised denim clothing, patchwork construction, and reworked garments created individually by {BRAND_INFO.founder} in {BRAND_INFO.location}.
             </p>
-            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#A5A5A5] max-w-xl">
+            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-ink-muted max-w-xl">
               Every custom project is quoted and scheduled directly through WhatsApp once your garment choice, fabric, and design details are discussed.
             </p>
           </div>
 
-          <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[360px] bg-[#171A1D] overflow-hidden">
+          <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[360px] bg-surface-subtle overflow-hidden">
             <img
               src={EDITORIAL_IMAGES.atelier}
               alt="Tailor hands stitching heavy denim on a sewing machine inside the workshop"
@@ -86,7 +86,7 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
         {/* Left: Process Overview */}
         <div className="lg:col-span-5 space-y-10">
           <div>
-            <h2 className="font-display text-3xl font-semibold tracking-[0.02em] text-white mb-6">
+            <h2 className="font-display text-3xl font-semibold tracking-[0.02em] text-soft-black mb-6">
               How Custom Enquiries Work
             </h2>
             <ol className="space-y-6">
@@ -107,10 +107,10 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
                   body: 'Final pricing and realistic timing depend on garment complexity and are confirmed personally before work begins.',
                 },
               ].map((item) => (
-                <li key={item.step} className="pb-6 border-b border-white/[0.08] last:border-b-0">
-                  <p className="font-mono text-xs text-[#89ABC9] mb-1.5">{item.step}</p>
-                  <h3 className="text-base font-semibold text-white mb-1.5">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-[#A5A5A5]">{item.body}</p>
+                <li key={item.step} className="pb-6 border-b border-hairline last:border-b-0">
+                  <p className="font-mono text-xs font-medium text-seafoam-ink mb-1.5">{item.step}</p>
+                  <h3 className="text-base font-semibold text-soft-black mb-1.5">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
                 </li>
               ))}
             </ol>
@@ -121,27 +121,27 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
         <div className="lg:col-span-7">
           <form
             onSubmit={handleSubmit}
-            className="bg-[#111417] border border-white/[0.08] p-6 sm:p-8 lg:p-10 space-y-6"
+            className="bg-canvas border border-hairline p-6 sm:p-8 lg:p-10 space-y-6"
           >
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[0.02em] text-white">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[0.02em] text-soft-black">
                 Start a Custom Enquiry
               </h2>
-              <p className="mt-2 text-sm text-[#A5A5A5]">
+              <p className="mt-2 text-sm text-ink-muted">
                 Prepare a structured message to send straight to {BRAND_INFO.name} on WhatsApp.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label htmlFor="custom-garment" className="block text-xs font-medium text-[#C7CDD3] mb-2">
+                <label htmlFor="custom-garment" className="block text-xs font-medium text-ink-body mb-2">
                   Garment category
                 </label>
                 <select
                   id="custom-garment"
                   value={garmentType}
                   onChange={(e) => setGarmentType(e.target.value)}
-                  className="w-full h-11 px-3.5 bg-[#171A1D] border border-white/[0.12] focus:border-[#5C7FA3] focus:outline-none text-sm text-white rounded-sm"
+                  className="w-full h-11 px-3.5 bg-surface-subtle border border-hairline focus:border-seafoam-ink focus:bg-canvas focus:outline-none text-sm text-soft-black rounded-sm"
                 >
                   {GARMENT_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>
@@ -150,14 +150,14 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
               </div>
 
               <div>
-                <label htmlFor="custom-style" className="block text-xs font-medium text-[#C7CDD3] mb-2">
+                <label htmlFor="custom-style" className="block text-xs font-medium text-ink-body mb-2">
                   Design approach
                 </label>
                 <select
                   id="custom-style"
                   value={styleApproach}
                   onChange={(e) => setStyleApproach(e.target.value)}
-                  className="w-full h-11 px-3.5 bg-[#171A1D] border border-white/[0.12] focus:border-[#5C7FA3] focus:outline-none text-sm text-white rounded-sm"
+                  className="w-full h-11 px-3.5 bg-surface-subtle border border-hairline focus:border-seafoam-ink focus:bg-canvas focus:outline-none text-sm text-soft-black rounded-sm"
                 >
                   {STYLE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>
@@ -168,14 +168,14 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label htmlFor="custom-wash" className="block text-xs font-medium text-[#C7CDD3] mb-2">
+                <label htmlFor="custom-wash" className="block text-xs font-medium text-ink-body mb-2">
                   Preferred denim wash
                 </label>
                 <select
                   id="custom-wash"
                   value={washPreference}
                   onChange={(e) => setWashPreference(e.target.value)}
-                  className="w-full h-11 px-3.5 bg-[#171A1D] border border-white/[0.12] focus:border-[#5C7FA3] focus:outline-none text-sm text-white rounded-sm"
+                  className="w-full h-11 px-3.5 bg-surface-subtle border border-hairline focus:border-seafoam-ink focus:bg-canvas focus:outline-none text-sm text-soft-black rounded-sm"
                 >
                   {WASH_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>
@@ -184,7 +184,7 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
               </div>
 
               <div>
-                <label htmlFor="custom-name" className="block text-xs font-medium text-[#C7CDD3] mb-2">
+                <label htmlFor="custom-name" className="block text-xs font-medium text-ink-body mb-2">
                   Your name (optional)
                 </label>
                 <input
@@ -193,13 +193,13 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full h-11 px-3.5 bg-[#171A1D] border border-white/[0.12] focus:border-[#5C7FA3] focus:outline-none text-sm text-white placeholder:text-[#6C7278] rounded-sm"
+                  className="w-full h-11 px-3.5 bg-surface-subtle border border-hairline focus:border-seafoam-ink focus:bg-canvas focus:outline-none text-sm text-soft-black placeholder:text-ink-subtle rounded-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="custom-notes" className="block text-xs font-medium text-[#C7CDD3] mb-2">
+              <label htmlFor="custom-notes" className="block text-xs font-medium text-ink-body mb-2">
                 Measurements, fit &amp; inspiration notes
               </label>
               <textarea
@@ -208,7 +208,7 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Describe fit (wide-leg, boxy, oversized), waist/size, or specific panel details you have in mind."
-                className="w-full p-3.5 bg-[#171A1D] border border-white/[0.12] focus:border-[#5C7FA3] focus:outline-none text-sm text-white placeholder:text-[#6C7278] rounded-sm resize-y"
+                className="w-full p-3.5 bg-surface-subtle border border-hairline focus:border-seafoam-ink focus:bg-canvas focus:outline-none text-sm text-soft-black placeholder:text-ink-subtle rounded-sm resize-y"
               />
             </div>
 

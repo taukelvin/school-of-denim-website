@@ -4,25 +4,32 @@
   --font-display: "Barlow Condensed", sans-serif;
   --font-sans: "Plus Jakarta Sans", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --color-obsidian: #090B0D;
-  --color-charcoal: #171A1D;
-  --color-slate-panel: #1F2328;
-  --color-denim: #5C7FA3;
-  --color-denim-light: #89ABC9;
-  --color-muted: #A5A5A5;
+
+  /* School of Denim Confirmed Brand Palette */
+  --color-seafoam: #73C9A5;
+  --color-seafoam-hover: #5DB892;
+  --color-seafoam-ink: #1F6B4E;
+  --color-seafoam-tint: #EEF8F3;
+  --color-canvas: #FFFFFF;
+  --color-surface-subtle: #F7F9F8;
+  --color-soft-black: #171C1B;
+  --color-ink-body: #2F3634;
+  --color-ink-muted: #4A5452;
+  --color-ink-subtle: #5D6664;
+  --color-hairline: #DDE3E0;
 }
 
 @layer base {
   html {
-    background-color: #090B0D;
-    color: #FFFFFF;
+    background-color: var(--color-canvas);
+    color: var(--color-soft-black);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #090B0D;
-    color: #FFFFFF;
+    background-color: var(--color-canvas);
+    color: var(--color-soft-black);
     overflow-x: hidden;
   }
 
@@ -31,13 +38,13 @@
   }
 }
 
-/* Subtle denim diagonal twill grain for bespoke garment pattern plates */
+/* Subtle diagonal woven twill texture for garment pattern plates */
 .denim-twill-surface {
   background-image:
     repeating-linear-gradient(
       -45deg,
-      rgba(255, 255, 255, 0.022) 0px,
-      rgba(255, 255, 255, 0.022) 1px,
+      rgba(23, 28, 27, 0.032) 0px,
+      rgba(23, 28, 27, 0.032) 1px,
       transparent 1px,
       transparent 5px
     );

@@ -19,13 +19,13 @@ export function ProductCard({
   priority = false,
 }: ProductCardProps) {
   return (
-    <article className="group flex flex-col bg-[#111417] border border-white/[0.07] hover:border-white/[0.18] transition-all duration-200 hover:-translate-y-0.5">
+    <article className="group flex flex-col bg-canvas border border-hairline hover:border-seafoam transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(23,28,27,0.06)]">
       {/* Uniform 3:4 portrait visual */}
       <button
         type="button"
         onClick={() => onView(product)}
         aria-label={`View ${product.name}`}
-        className="relative block w-full aspect-[3/4] overflow-hidden bg-[#171A1D] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#5C7FA3]"
+        className="relative block w-full aspect-[3/4] overflow-hidden bg-surface-subtle text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-seafoam-ink"
       >
         <GarmentVisual product={product} priority={priority} />
       </button>
@@ -34,29 +34,29 @@ export function ProductCard({
       <div className="flex flex-col flex-1 p-4 sm:p-5 gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs text-[#A5A5A5] mb-1">
+            <p className="text-xs text-ink-muted mb-1">
               <span>{product.category}</span>
               {product.isEnquiryOnly && (
                 <>
-                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span className="mx-1.5 text-seafoam-ink" aria-hidden="true">·</span>
                   <span>Custom order</span>
                 </>
               )}
             </p>
-            <h3 className="font-sans text-[15px] sm:text-base font-semibold text-white leading-snug tracking-[0.005em]">
+            <h3 className="font-sans text-[15px] sm:text-base font-semibold text-soft-black leading-snug tracking-[0.005em]">
               <button
                 type="button"
                 onClick={() => onView(product)}
-                className="text-left hover:text-[#89ABC9] transition-colors cursor-pointer"
+                className="text-left hover:text-seafoam-ink transition-colors cursor-pointer"
               >
                 {product.name}
               </button>
             </h3>
           </div>
 
-          <p className="font-mono text-[14px] sm:text-[15px] tabular-nums text-white shrink-0 pt-0.5">
+          <p className="font-mono text-[14px] sm:text-[15px] tabular-nums text-soft-black shrink-0 pt-0.5">
             {product.isEnquiryOnly ? (
-              <span className="font-sans text-xs text-[#89ABC9]">Enquiry</span>
+              <span className="font-sans text-xs font-medium text-seafoam-ink">Enquiry</span>
             ) : (
               product.priceLabel
             )}
@@ -64,12 +64,12 @@ export function ProductCard({
         </div>
 
         {/* Actions */}
-        <div className="mt-auto pt-3 border-t border-white/[0.07] flex items-center gap-2">
+        <div className="mt-auto pt-3 border-t border-hairline flex items-center gap-2">
           {!product.isEnquiryOnly ? (
             <button
               type="button"
               onClick={() => onAddToBag(product)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.10] rounded-sm transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C7FA3]"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soft-black"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Add to Bag</span>
@@ -78,7 +78,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={() => onView(product)}
-              className="flex-1 inline-flex items-center justify-center h-10 px-3 text-xs font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.10] rounded-sm transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C7FA3]"
+              className="flex-1 inline-flex items-center justify-center h-10 px-3 text-xs font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soft-black"
             >
               View Details
             </button>

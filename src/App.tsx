@@ -239,7 +239,7 @@ export default function App() {
   const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090B0D] text-white">
+    <div className="min-h-screen flex flex-col bg-canvas text-soft-black">
       <Navbar bagCount={bagCount} onOpenBag={() => setBagOpen(true)} />
 
       <main className="flex-1">
@@ -308,7 +308,7 @@ export default function App() {
         rel="noopener noreferrer"
         aria-label={`Chat with ${BRAND_INFO.founder} on WhatsApp at ${BRAND_INFO.officialPhoneDisplay}`}
         title={`WhatsApp ${BRAND_INFO.officialPhoneDisplay}`}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-13 h-13 rounded-full bg-[#25D366] hover:bg-[#1EBE5B] text-[#051A0D] shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-13 h-13 rounded-full bg-[#25D366] hover:bg-[#1EBE5B] text-[#051A0D] shadow-[0_8px_24px_rgba(23,28,27,0.20)] transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soft-black"
       >
         <WhatsAppIcon className="w-6 h-6" />
       </a>
@@ -317,7 +317,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-22 right-5 z-50 px-5 py-3 bg-[#171A1D] border border-white/[0.15] text-sm text-white shadow-xl"
+          className="fixed bottom-22 right-5 z-50 px-5 py-3 bg-soft-black border border-seafoam/60 text-sm text-canvas shadow-lg"
         >
           {toast}
         </div>

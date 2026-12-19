@@ -72,13 +72,13 @@ export function ShopPage({
   return (
     <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
       {/* Page header */}
-      <div className="pb-8 border-b border-white/[0.08] flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="pb-8 border-b border-hairline flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <p className="text-xs text-[#89ABC9] mb-2">Shop catalogue · USD</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[0.02em] text-white">
+          <p className="text-xs font-medium text-seafoam-ink mb-2">Shop catalogue · USD</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[0.02em] text-soft-black">
             The Collection
           </h1>
-          <p className="mt-3 text-sm sm:text-[15px] text-[#A5A5A5] max-w-xl">
+          <p className="mt-3 text-sm sm:text-[15px] text-ink-muted max-w-xl">
             Browse the verified School of Denim catalogue alongside custom-order jacket and shirt categories. All orders are confirmed directly through WhatsApp.
           </p>
         </div>
@@ -112,8 +112,8 @@ export function ShopPage({
                 onClick={() => handleCategoryChange(cat)}
                 className={`h-10 px-4 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-white text-[#090B0D]'
-                    : 'bg-[#171A1D] text-[#A5A5A5] hover:text-white border border-white/[0.08]'
+                    ? 'bg-seafoam text-soft-black font-semibold'
+                    : 'bg-canvas text-ink-muted hover:text-soft-black hover:bg-seafoam-tint border border-hairline'
                 }`}
               >
                 {cat}
@@ -125,21 +125,21 @@ export function ShopPage({
         {/* Search + Sort */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 text-[#A5A5A5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search jeans, jorts..."
               aria-label="Search catalogue"
-              className="w-full h-10 pl-10 pr-9 bg-[#171A1D] border border-white/[0.10] focus:border-[#5C7FA3] focus:outline-none text-sm text-white placeholder:text-[#787E85] rounded-sm"
+              className="w-full h-10 pl-10 pr-9 bg-canvas border border-hairline focus:border-seafoam-ink focus:outline-none text-sm text-soft-black placeholder:text-ink-subtle rounded-sm"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A5A5A5] hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-soft-black cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -150,7 +150,7 @@ export function ShopPage({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort products"
-            className="h-10 px-3.5 bg-[#171A1D] border border-white/[0.10] focus:border-[#5C7FA3] focus:outline-none text-sm text-white rounded-sm cursor-pointer"
+            className="h-10 px-3.5 bg-canvas border border-hairline focus:border-seafoam-ink focus:outline-none text-sm text-soft-black rounded-sm cursor-pointer"
           >
             <option value="featured">Sort: Featured</option>
             <option value="price-asc">Price: Low to High</option>
@@ -160,7 +160,7 @@ export function ShopPage({
       </div>
 
       {/* Quiet count line */}
-      <p className="text-xs text-[#A5A5A5] mb-6 font-mono tabular-nums">
+      <p className="text-xs text-ink-muted mb-6 font-mono tabular-nums">
         {filteredProducts.length} {filteredProducts.length === 1 ? 'listing' : 'listings'}
         {pricedCount > 0 ? ` · ${pricedCount} priced` : ''}
         {enquiryCount > 0 ? ` · ${enquiryCount} custom enquiry` : ''}
@@ -168,9 +168,9 @@ export function ShopPage({
 
       {/* Product Grid */}
       {filteredProducts.length === 0 ? (
-        <div className="py-20 text-center bg-[#111417] border border-white/[0.08]">
-          <p className="text-base font-medium text-white mb-2">No matching items found</p>
-          <p className="text-sm text-[#A5A5A5] mb-6">
+        <div className="py-20 text-center bg-canvas border border-hairline">
+          <p className="text-base font-medium text-soft-black mb-2">No matching items found</p>
+          <p className="text-sm text-ink-muted mb-6">
             Try another search term or switch back to all categories.
           </p>
           <button
@@ -179,7 +179,7 @@ export function ShopPage({
               setSearchQuery('');
               handleCategoryChange('All');
             }}
-            className="h-10 px-5 text-sm font-medium text-white bg-[#171A1D] hover:bg-[#23272C] border border-white/[0.12] rounded-sm cursor-pointer"
+            className="h-10 px-5 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors cursor-pointer"
           >
             Reset filters
           </button>
@@ -199,7 +199,7 @@ export function ShopPage({
       )}
 
       {/* Clear Ordering Note */}
-      <div className="mt-14 pt-8 border-t border-white/[0.08] text-xs leading-relaxed text-[#A5A5A5] max-w-2xl">
+      <div className="mt-14 pt-8 border-t border-hairline text-xs leading-relaxed text-ink-muted max-w-2xl">
         <p>
           All prices are listed in USD matching the School of Denim WhatsApp Business catalogue. Denim jackets and denim shirts are offered as custom-order enquiries with no fixed listed price. Payment arrangements and availability are confirmed directly on WhatsApp.
         </p>
