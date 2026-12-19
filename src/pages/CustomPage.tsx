@@ -65,7 +65,7 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
               {BRAND_INFO.name} specialises in customised denim clothing, patchwork construction, and reworked garments created individually by {BRAND_INFO.founder} in {BRAND_INFO.location}.
             </p>
             <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#A5A5A5] max-w-xl">
-              Every custom project is quoted and scheduled directly through WhatsApp once your garment choice, fabric, and design details are discussed. No fixed customisation fees or turnaround promises are assumed here.
+              Every custom project is quoted and scheduled directly through WhatsApp once your garment choice, fabric, and design details are discussed.
             </p>
           </div>
 

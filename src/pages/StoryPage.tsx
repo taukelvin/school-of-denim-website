@@ -58,9 +58,6 @@ export function StoryPage({ onGeneralWhatsApp }: StoryPageProps) {
             className="w-full h-full object-cover object-[22%_85%] scale-[1.14] origin-bottom-left"
           />
         </div>
-        <p className="mt-3 text-xs text-[#A5A5A5]">
-          Editorial illustration of denim tailoring craftsmanship. Not a photograph of a specific named workshop address.
-        </p>
       </section>
 
       {/* Authentic Timeline */}
@@ -72,9 +69,6 @@ export function StoryPage({ onGeneralWhatsApp }: StoryPageProps) {
               <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-white">
                 How School of Denim Started
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#A5A5A5]">
-                Every milestone presented here reflects the verified history of {BRAND_INFO.name}.
-              </p>
             </div>
 
             <div className="lg:col-span-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
