@@ -19,10 +19,9 @@ interface HomePageProps {
 }
 
 const CATEGORY_LINKS: Array<{ category: ProductCategory; label: string; note: string }> = [
-  { category: 'Jeans', label: 'Jeans', note: 'From $15 · Wide-leg, patched & patchwork' },
-  { category: 'Jorts', label: 'Jorts', note: 'From $15 · Wide-leg cargo & patchwork' },
-  { category: 'Cargo Denim', label: 'Cargo Denim', note: '$15 · 4 colours · Jeans & jorts' },
-  { category: 'Sets', label: '2 Piece Denim', note: '$40 · Coordinated shirt & jorts set' },
+  { category: 'Jeans', label: 'Jeans', note: '$15 · Wide-leg cargo · 4 colours' },
+  { category: 'Jorts', label: 'Jorts', note: '$15 · Wide-leg cargo · 4 colours' },
+  { category: 'Cargo Denim', label: 'Cargo Denim', note: '$15 · Jeans & jorts · 4 colours' },
 ];
 
 export function HomePage({
@@ -105,7 +104,7 @@ export function HomePage({
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-4xl">
           {featured.map((product, index) => (
             <ProductCard
               key={product.id}
@@ -121,7 +120,7 @@ export function HomePage({
         {/* Clean Category Navigation Strip */}
         <div className="mt-14 pt-10 border-t border-hairline">
           <p className="text-xs font-medium text-ink-muted mb-5">Browse by category</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             {CATEGORY_LINKS.map((item) => (
               <Link
                 key={item.category}

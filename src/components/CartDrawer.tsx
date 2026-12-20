@@ -85,7 +85,7 @@ export function CartDrawer({
             <ShoppingBag className="w-8 h-8 text-seafoam mb-4" aria-hidden="true" />
             <p className="text-base font-semibold text-soft-black mb-1">Your bag is empty</p>
             <p className="text-sm text-ink-muted max-w-xs">
-              Add jeans, jorts, or a matching two-piece denim set to prepare your WhatsApp order message.
+              Select a denim piece and your preferred colour to prepare your WhatsApp order message.
             </p>
             <button
               type="button"

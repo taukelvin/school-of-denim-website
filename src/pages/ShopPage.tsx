@@ -103,7 +103,7 @@ export function ShopPage({
           <p className="mt-3 text-sm sm:text-[15px] text-ink-muted max-w-xl">
             {isCargoView
               ? 'One listing per silhouette — swipe or pick a colour to compare Black, Washed Black, Charcoal, and Blue across our wide-leg double-pocket cargo jeans and jorts.'
-              : 'Each distinct design is listed once, with matching colour washes grouped inside a swipeable gallery at one unified USD price aligned with our WhatsApp Business catalogue.'}
+              : 'Browse our photographed denim designs below. Each silhouette is listed once, with colour washes grouped in a swipeable gallery at one unified USD price aligned with our WhatsApp Business catalogue.'}
           </p>
         </div>
 
@@ -243,7 +243,7 @@ export function ShopPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-4xl">
           {filteredProducts.map((product, index) => (
             <ProductCard
               key={product.id}
