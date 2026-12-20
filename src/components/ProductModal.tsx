@@ -56,6 +56,11 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
         {/* Left: Garment Visual */}
         <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[520px] bg-surface-subtle">
           <GarmentVisual product={product} priority />
+          {product.isComingSoon && (
+            <span className="absolute top-4 left-4 z-10 px-3 py-1 text-xs font-medium tracking-[0.04em] text-canvas bg-soft-black">
+              {product.statusLabel ?? 'Coming Soon'}
+            </span>
+          )}
         </div>
 
         {/* Right: Contiguous Purchase Module */}
@@ -65,11 +70,24 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
               <span>School of Denim</span>
               <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
               <span>{product.category}</span>
-              {product.isEnquiryOnly && (
+              {product.silhouette && (
                 <>
                   <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
-                  <span>Custom order</span>
+                  <span>{product.silhouette}</span>
                 </>
+              )}
+              {product.isComingSoon ? (
+                <>
+                  <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
+                  <span>Design reference</span>
+                </>
+              ) : (
+                product.isEnquiryOnly && (
+                  <>
+                    <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
+                    <span>Custom order</span>
+                  </>
+                )
               )}
             </p>
             <h2
@@ -79,7 +97,11 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
               {product.name}
             </h2>
             <p className="mt-3 font-mono text-xl tabular-nums text-soft-black">
-              {product.isEnquiryOnly ? (
+              {product.isComingSoon ? (
+                <span className="font-sans text-base font-medium text-ink-muted">
+                  Coming soon · Currently unavailable
+                </span>
+              ) : product.isEnquiryOnly ? (
                 <span className="font-sans text-base font-medium text-seafoam-ink">
                   Price on enquiry
                 </span>
@@ -91,6 +113,12 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
               )}
             </p>
           </div>
+
+          {product.isComingSoon && (
+            <div className="px-4 py-3 bg-surface-subtle border border-hairline border-l-2 border-l-seafoam text-xs leading-relaxed text-ink-body">
+              Supplied design reference only. This piece is not currently available to order, and production status, sizes, and final pricing have not yet been confirmed.
+            </div>
+          )}
 
           <p className="text-sm sm:text-[15px] leading-relaxed text-ink-body">
             {product.summary}
@@ -110,7 +138,7 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
             </ul>
           </div>
 
-          {!product.isEnquiryOnly && (
+          {!product.isEnquiryOnly && !product.isComingSoon && (
             <div className="border-t border-hairline pt-5 flex items-center justify-between gap-4">
               <span className="text-xs font-medium text-ink-muted">Quantity</span>
               <div className="flex items-center border border-hairline rounded-sm bg-canvas">
@@ -145,13 +173,15 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
             >
               <WhatsAppIcon className="w-4 h-4" />
               <span>
-                {product.isEnquiryOnly
-                  ? 'Enquire on WhatsApp'
-                  : `Order on WhatsApp${estimatedTotal ? ` · ${estimatedTotal}` : ''}`}
+                {product.isComingSoon
+                  ? 'Ask for Updates on WhatsApp'
+                  : product.isEnquiryOnly
+                    ? 'Enquire on WhatsApp'
+                    : `Order on WhatsApp${estimatedTotal ? ` · ${estimatedTotal}` : ''}`}
               </span>
             </button>
 
-            {!product.isEnquiryOnly && (
+            {!product.isEnquiryOnly && !product.isComingSoon && (
               <button
                 type="button"
                 onClick={() => {
@@ -166,7 +196,9 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
             )}
 
             <p className="text-xs leading-relaxed text-ink-muted pt-1">
-              {product.audienceNote} Order confirmation and payment arrangements are handled directly with School of Denim through WhatsApp.
+              {product.isComingSoon
+                ? product.audienceNote
+                : `${product.audienceNote} Order confirmation and payment arrangements are handled directly with School of Denim through WhatsApp.`}
             </p>
           </div>
         </div>

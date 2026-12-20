@@ -1,4 +1,4 @@
-export type ProductCategory = 'Jeans' | 'Jorts' | 'Sets' | 'Jackets' | 'Shirts';
+export type ProductCategory = 'Jeans' | 'Jorts' | 'Cargo Denim' | 'Sets' | 'Jackets' | 'Shirts';
 
 export type PlateStyle =
   | 'jorts_light'
@@ -15,14 +15,24 @@ export interface Product {
   slug: string;
   name: string;
   category: ProductCategory;
-  /** Exact USD price from the WhatsApp Business catalogue, or null for custom/enquiry categories. */
+  /** Exact USD price from the WhatsApp Business catalogue, or null for custom/coming-soon entries. */
   price: number | null;
   priceLabel: string;
   isEnquiryOnly: boolean;
+  /** Marks upcoming/reference designs not yet confirmed in production or available to buy. */
+  isComingSoon?: boolean;
+  /** Short status label shown when availability is unconfirmed (e.g. "Coming Soon"). */
+  statusLabel?: string;
+  /** Optional wash/colour label for variant collections. */
+  wash?: string;
+  /** Optional silhouette subtype (e.g. "Wide-Leg Jeans" or "Wide-Leg Jorts"). */
+  silhouette?: string;
+  /** True when the photo is a supplied design reference rather than manufactured stock. */
+  isReferenceImage?: boolean;
   featured: boolean;
-  /** Dedicated generated fashion photograph path when available (unique per product, never reused). */
+  /** Dedicated fashion photograph or supplied reference image path (unique per product, never reused). */
   imageUrl?: string;
-  /** CSS crop/framing refinement so models are framed strictly neck-down with zero visible faces. */
+  /** CSS fit/crop framing refinement so garment silhouettes and pockets remain intact. */
   imageClassName?: string;
   imageAlt: string;
   /** Unique bespoke garment construction plate when no photo has been generated yet. */
@@ -282,12 +292,238 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     ],
     audienceNote: 'Custom-order category — enquire on WhatsApp for design options and pricing.',
   },
+  // Upcoming Cargo Denim Collection — supplied design references only (Coming Soon; price, sizes & production unconfirmed)
+  {
+    id: 'cargo-jeans-black',
+    slug: 'wide-leg-cargo-jeans-black',
+    name: 'Wide-Leg Cargo Jeans — Black',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jeans',
+    wash: 'Black',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0000_183aee04.jpg',
+    imageClassName: 'object-contain object-center bg-surface-subtle',
+    imageAlt: 'Reference image of wide-leg black cargo denim jeans showing a structured waistband with metal button and belt loops, small buttoned flap coin pocket, stacked double cargo pockets on the front right thigh, and fine contrast edge stitching',
+    summary: 'Full-length wide-leg black denim design reference featuring stacked double flap cargo pockets, a buttoned coin flap pocket, and crisp contrast topstitching.',
+    details: [
+      'Wide-leg full-length silhouette with straight hem',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'Visible contrast double-needle seam and pocket edge stitching',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jeans-dark-indigo',
+    slug: 'wide-leg-cargo-jeans-dark-indigo',
+    name: 'Wide-Leg Cargo Jeans — Dark Indigo',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jeans',
+    wash: 'Dark Indigo',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0001_b101b9aa.jpg',
+    imageClassName: 'object-contain object-center bg-surface-subtle',
+    imageAlt: 'Reference image of wide-leg dark indigo cargo denim jeans showing deep navy-black denim, structured waistband, small buttoned flap coin pocket, stacked double cargo pockets, and contrast edge stitching',
+    summary: 'Deep midnight indigo-black wide-leg denim design reference combining utility double cargo pocket construction with clean vertical outseam stitching.',
+    details: [
+      'Wide-leg full-length silhouette in deep indigo-black wash',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'Contrast edge stitching along pocket flaps, seams, and hem',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jeans-blue-denim',
+    slug: 'wide-leg-cargo-jeans-blue-denim',
+    name: 'Wide-Leg Cargo Jeans — Blue Denim',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jeans',
+    wash: 'Blue Denim',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0002_ec16de66.jpg',
+    imageClassName: 'object-contain object-center bg-surface-subtle',
+    imageAlt: 'Reference image of wide-leg blue cargo denim jeans with classic deep blue wash, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and light contrast topstitching',
+    summary: 'Classic blue denim wide-leg cargo design reference featuring high-rise waistband tailoring, double stacked thigh cargo pockets, and light contrast stitching.',
+    details: [
+      'Wide-leg full-length silhouette in deep blue denim wash',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'Light contrast topstitching tracing seams, pockets, and hem',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jeans-washed-charcoal',
+    slug: 'wide-leg-cargo-jeans-washed-charcoal',
+    name: 'Wide-Leg Cargo Jeans — Washed Charcoal',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jeans',
+    wash: 'Washed Charcoal',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0006_6cf1c347.jpg',
+    imageClassName: 'object-contain object-center bg-surface-subtle',
+    imageAlt: 'Reference image of relaxed wide-leg washed charcoal cargo denim jeans showing faded black-grey grain, structured waistband, buttoned flap coin pocket, and stacked double cargo pockets',
+    summary: 'Relaxed wide-leg washed black/charcoal denim design reference with faded tonal grain, double stacked cargo flap pockets, and full-volume drape.',
+    details: [
+      'Generous wide-leg silhouette with relaxed full-length drape',
+      'Washed charcoal / faded black denim surface texture',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Subtle tonal-to-light topstitching on seams and flaps',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jorts-black',
+    slug: 'wide-leg-cargo-jorts-black',
+    name: 'Wide-Leg Cargo Jorts — Black',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jorts',
+    wash: 'Black',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0003_80467851.jpg',
+    imageClassName: 'object-contain object-center p-3 bg-canvas',
+    imageAlt: 'Reference image of wide-leg black cargo denim jorts showing flared knee-length cut, structured waistband, small buttoned flap coin pocket, stacked double cargo pockets, and crisp white-grey edge stitching',
+    summary: 'Wide-leg black cargo jorts design reference carrying the signature stacked double flap pockets, coin flap pocket, and crisp contrast seam stitching.',
+    details: [
+      'Wide flared knee-length jorts silhouette',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'High-definition contrast stitching along pockets, outseam, and hem',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jorts-dark-indigo',
+    slug: 'wide-leg-cargo-jorts-dark-indigo',
+    name: 'Wide-Leg Cargo Jorts — Dark Indigo',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jorts',
+    wash: 'Dark Indigo',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0004_9bc7044c.jpg',
+    imageClassName: 'object-contain object-center p-3 bg-canvas',
+    imageAlt: 'Reference image of wide-leg dark indigo cargo denim jorts showing deep navy-black wash, flared proportions, waistband with rivets, buttoned flap coin pocket, and stacked double cargo pockets',
+    summary: 'Deep indigo-black wide-leg cargo jorts design reference proportioned with generous leg width, stacked double cargo pockets, and fine edge stitching.',
+    details: [
+      'Wide flared knee-length jorts silhouette in deep indigo-black wash',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'Fine light-edge topstitching across seams and hem',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jorts-blue-denim',
+    slug: 'wide-leg-cargo-jorts-blue-denim',
+    name: 'Wide-Leg Cargo Jorts — Blue Denim',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jorts',
+    wash: 'Blue Denim',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0005_8a7fdf3b.jpg',
+    imageClassName: 'object-contain object-center p-3 bg-canvas',
+    imageAlt: 'Reference image of wide-leg blue cargo denim jorts with classic blue wash, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and visible contrast stitching',
+    summary: 'Classic blue denim wide-leg cargo jorts design reference featuring crisp contrast topstitching, stacked double thigh pockets, and balanced flared proportions.',
+    details: [
+      'Wide flared knee-length jorts silhouette in classic blue denim',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'Visible contrast stitching highlighting flaps, outseam, and hem',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
+  {
+    id: 'cargo-jorts-washed-charcoal',
+    slug: 'wide-leg-cargo-jorts-washed-charcoal',
+    name: 'Wide-Leg Cargo Jorts — Washed Charcoal',
+    category: 'Cargo Denim',
+    silhouette: 'Wide-Leg Jorts',
+    wash: 'Washed Charcoal',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    isReferenceImage: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0007_46fd6788.jpg',
+    imageClassName: 'object-contain object-center p-3 bg-canvas',
+    imageAlt: 'Reference image of wide-leg washed charcoal cargo denim jorts showing faded black-grey grain, structured waistband, buttoned coin flap pocket, and stacked double cargo pockets',
+    summary: 'Washed charcoal/faded black wide-leg cargo jorts design reference with textured denim grain, double stacked cargo flap pockets, and clean stitched hems.',
+    details: [
+      'Wide flared knee-length jorts silhouette in washed charcoal denim',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Curved front left scoop pocket with metal rivets',
+      'Reinforced double-needle stitching across seams and hem',
+    ],
+    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+  },
 ];
 
 export const CATEGORY_FILTERS: Array<'All' | ProductCategory> = [
   'All',
   'Jeans',
   'Jorts',
+  'Cargo Denim',
   'Sets',
   'Jackets',
   'Shirts',

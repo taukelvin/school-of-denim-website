@@ -16,6 +16,7 @@ interface HomePageProps {
 const CATEGORY_LINKS: Array<{ category: ProductCategory; label: string; note: string }> = [
   { category: 'Jeans', label: 'Jeans', note: 'From $10 · Wide, classic & patchwork' },
   { category: 'Jorts', label: 'Jorts', note: 'From $12 · Baggy & reconstructed' },
+  { category: 'Cargo Denim', label: 'Cargo Denim', note: 'Coming soon · Reference previews' },
   { category: 'Sets', label: '2 Piece Denim', note: '$40 · Coordinated tops & bottoms' },
   { category: 'Jackets', label: 'Denim Jackets', note: 'Custom order · Price on enquiry' },
   { category: 'Shirts', label: 'Denim Shirts', note: 'Custom order · Price on enquiry' },
@@ -117,7 +118,7 @@ export function HomePage({
         {/* Clean Category Navigation Strip */}
         <div className="mt-14 pt-10 border-t border-hairline">
           <p className="text-xs font-medium text-ink-muted mb-5">Browse by category</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {CATEGORY_LINKS.map((item) => (
               <Link
                 key={item.category}

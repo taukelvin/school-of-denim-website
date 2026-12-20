@@ -23,6 +23,14 @@ export function formatUsd(amount: number): string {
 }
 
 export function buildProductEnquiryMessage(product: Product, quantity = 1): string {
+  if (product.isComingSoon) {
+    return [
+      `Hello Andile, I found ${BRAND_INFO.name} through your website.`,
+      `I saw the upcoming Cargo Denim reference design: ${product.name}.`,
+      `Please let me know if and when production status, sizes, and pricing are confirmed.`,
+    ].join('\n');
+  }
+
   if (product.isEnquiryOnly || product.price === null) {
     return [
       `Hello Andile, I found ${BRAND_INFO.name} through your website.`,

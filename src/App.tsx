@@ -83,7 +83,7 @@ function loadSavedBag(): CartItem[] {
     return parsed
       .map((entry) => {
         const product = CATALOGUE_PRODUCTS.find((p) => p.id === entry.id);
-        if (!product || product.isEnquiryOnly) return null;
+        if (!product || product.isEnquiryOnly || product.isComingSoon) return null;
         const qty = Math.max(1, Math.min(20, Number(entry.quantity) || 1));
         return { product, quantity: qty };
       })
@@ -181,7 +181,7 @@ export default function App() {
 
   const handleAddToBag = useCallback(
     (product: Product, quantity = 1) => {
-      if (product.isEnquiryOnly) {
+      if (product.isEnquiryOnly || product.isComingSoon) {
         handleSendWhatsApp(buildProductEnquiryMessage(product, 1));
         return;
       }

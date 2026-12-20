@@ -19,6 +19,8 @@ interface ShopPageProps {
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 
+type CargoFilter = 'All' | 'Wide-Leg Jeans' | 'Wide-Leg Jorts';
+
 function parseCategoryParam(value: string | null): 'All' | ProductCategory {
   if (!value) return 'All';
   const match = CATEGORY_FILTERS.find((cat) => cat.toLowerCase() === value.toLowerCase());
@@ -35,6 +37,7 @@ export function ShopPage({
   const activeCategory = parseCategoryParam(searchParams.get('category'));
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [cargoFilter, setCargoFilter] = useState<CargoFilter>('All');
 
   const handleCategoryChange = (cat: 'All' | ProductCategory) => {
     if (cat === 'All') {
@@ -43,18 +46,27 @@ export function ShopPage({
     } else {
       setSearchParams({ category: cat }, { replace: true });
     }
+    if (cat !== 'Cargo Denim') {
+      setCargoFilter('All');
+    }
   };
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const list = CATALOGUE_PRODUCTS.filter((item) => {
       const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+      const matchesCargoSub =
+        item.category !== 'Cargo Denim' ||
+        cargoFilter === 'All' ||
+        item.silhouette === cargoFilter;
       const matchesQuery =
         !query ||
         item.name.toLowerCase().includes(query) ||
         item.category.toLowerCase().includes(query) ||
+        (item.wash?.toLowerCase().includes(query) ?? false) ||
+        (item.silhouette?.toLowerCase().includes(query) ?? false) ||
         item.summary.toLowerCase().includes(query);
-      return matchesCat && matchesQuery;
+      return matchesCat && matchesCargoSub && matchesQuery;
     });
 
     if (sortBy === 'price-asc') {
@@ -64,10 +76,23 @@ export function ShopPage({
       return [...list].sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     }
     return list;
-  }, [activeCategory, searchQuery, sortBy]);
+  }, [activeCategory, cargoFilter, searchQuery, sortBy]);
 
-  const pricedCount = filteredProducts.filter((p) => !p.isEnquiryOnly).length;
-  const enquiryCount = filteredProducts.filter((p) => p.isEnquiryOnly).length;
+  const coreProducts = useMemo(
+    () => filteredProducts.filter((p) => p.category !== 'Cargo Denim'),
+    [filteredProducts],
+  );
+  const cargoProducts = useMemo(
+    () => filteredProducts.filter((p) => p.category === 'Cargo Denim'),
+    [filteredProducts],
+  );
+
+  const pricedCount = filteredProducts.filter((p) => !p.isEnquiryOnly && !p.isComingSoon).length;
+  const enquiryCount = filteredProducts.filter((p) => p.isEnquiryOnly && !p.isComingSoon).length;
+  const comingSoonCount = filteredProducts.filter((p) => p.isComingSoon).length;
+
+  const isAllView = activeCategory === 'All';
+  const isCargoView = activeCategory === 'Cargo Denim';
 
   return (
     <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
@@ -76,10 +101,12 @@ export function ShopPage({
         <div>
           <p className="text-xs font-medium text-seafoam-ink mb-2">Shop catalogue · USD</p>
           <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[0.02em] text-soft-black">
-            The Collection
+            {isCargoView ? 'Cargo Denim Collection' : 'The Collection'}
           </h1>
           <p className="mt-3 text-sm sm:text-[15px] text-ink-muted max-w-xl">
-            Browse the verified School of Denim catalogue alongside custom-order jacket and shirt categories. All orders are confirmed directly through WhatsApp.
+            {isCargoView
+              ? 'Wide-leg cargo jeans and jorts design references featuring stacked double flap cargo pockets, structured waistbands, and contrast stitching. Currently unavailable — coming soon.'
+              : 'Browse the verified School of Denim catalogue, custom-order jacket and shirt categories, and the upcoming Cargo Denim reference collection.'}
           </p>
         </div>
 
@@ -130,7 +157,7 @@ export function ShopPage({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search jeans, jorts..."
+              placeholder="Search jeans, jorts, cargo..."
               aria-label="Search catalogue"
               className="w-full h-10 pl-10 pr-9 bg-canvas border border-hairline focus:border-seafoam-ink focus:outline-none text-sm text-soft-black placeholder:text-ink-subtle rounded-sm"
             />
@@ -164,9 +191,10 @@ export function ShopPage({
         {filteredProducts.length} {filteredProducts.length === 1 ? 'listing' : 'listings'}
         {pricedCount > 0 ? ` · ${pricedCount} priced` : ''}
         {enquiryCount > 0 ? ` · ${enquiryCount} custom enquiry` : ''}
+        {comingSoonCount > 0 ? ` · ${comingSoonCount} coming soon` : ''}
       </p>
 
-      {/* Product Grid */}
+      {/* Product Grids */}
       {filteredProducts.length === 0 ? (
         <div className="py-20 text-center bg-canvas border border-hairline">
           <p className="text-base font-medium text-soft-black mb-2">No matching items found</p>
@@ -177,6 +205,7 @@ export function ShopPage({
             type="button"
             onClick={() => {
               setSearchQuery('');
+              setCargoFilter('All');
               handleCategoryChange('All');
             }}
             className="h-10 px-5 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors cursor-pointer"
@@ -185,23 +214,101 @@ export function ShopPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onView={onViewProduct}
-              onAddToBag={onAddToBag}
-              onWhatsApp={onWhatsAppProduct}
-            />
-          ))}
-        </div>
+        <>
+          {/* Verified core catalogue items */}
+          {coreProducts.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+              {coreProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onView={onViewProduct}
+                  onAddToBag={onAddToBag}
+                  onWhatsApp={onWhatsAppProduct}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Dedicated Cargo Denim Collection section */}
+          {(cargoProducts.length > 0 || isCargoView) && (
+            <section
+              id="cargo-denim"
+              aria-labelledby="cargo-denim-heading"
+              className={isAllView && coreProducts.length > 0 ? 'mt-16 pt-12 border-t border-hairline' : ''}
+            >
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                    <span className="px-2.5 py-0.5 text-[11px] font-medium tracking-[0.04em] bg-soft-black text-canvas">
+                      Coming Soon
+                    </span>
+                    <span className="text-xs font-medium text-seafoam-ink">
+                      Design reference preview
+                    </span>
+                  </div>
+                  <h2
+                    id="cargo-denim-heading"
+                    className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-soft-black"
+                  >
+                    Cargo Denim
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+                    Wide-leg cargo jeans and jorts shared as design references across black, dark indigo, washed charcoal, and blue denim washes—preserving the structured waistband, buttoned coin flap, stacked double cargo pockets, and stitching proportions. Production status, sizes, and pricing are not yet confirmed.
+                  </p>
+                </div>
+
+                {/* Silhouette sub-filter */}
+                <div
+                  className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 shrink-0"
+                  role="tablist"
+                  aria-label="Filter Cargo Denim silhouette"
+                >
+                  {(['All', 'Wide-Leg Jeans', 'Wide-Leg Jorts'] as CargoFilter[]).map((sub) => {
+                    const active = cargoFilter === sub;
+                    return (
+                      <button
+                        key={sub}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setCargoFilter(sub)}
+                        className={`h-9 px-3.5 text-xs font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          active
+                            ? 'bg-soft-black text-canvas'
+                            : 'bg-canvas text-ink-muted hover:text-soft-black border border-hairline'
+                        }`}
+                      >
+                        {sub === 'All' ? 'All Cargo' : sub}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                {cargoProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onView={onViewProduct}
+                    onAddToBag={onAddToBag}
+                    onWhatsApp={onWhatsAppProduct}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       {/* Clear Ordering Note */}
-      <div className="mt-14 pt-8 border-t border-hairline text-xs leading-relaxed text-ink-muted max-w-2xl">
+      <div className="mt-14 pt-8 border-t border-hairline text-xs leading-relaxed text-ink-muted max-w-2xl space-y-2">
         <p>
-          All prices are listed in USD matching the School of Denim WhatsApp Business catalogue. Denim jackets and denim shirts are offered as custom-order enquiries with no fixed listed price. Payment arrangements and availability are confirmed directly on WhatsApp.
+          All listed prices are in USD matching the School of Denim WhatsApp Business catalogue. Denim jackets and denim shirts are offered as custom-order enquiries with no fixed listed price. Payment arrangements and availability are confirmed directly on WhatsApp.
+        </p>
+        <p>
+          Cargo Denim items are displayed using supplied design reference images and remain marked Coming Soon / unavailable until production status, sizes, and pricing are confirmed.
         </p>
       </div>
     </div>

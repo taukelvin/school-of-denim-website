@@ -18,8 +18,12 @@ export function GarmentVisual({ product, className = '', priority = false }: Gar
   const [imgFailed, setImgFailed] = useState(false);
 
   if (product.imageUrl && !imgFailed) {
+    const isRef = Boolean(product.isReferenceImage);
+    const frameBg = isRef && product.imageClassName?.includes('bg-canvas') ? 'bg-canvas' : 'bg-surface-subtle';
+    const fitClass = isRef ? '' : 'object-cover';
+
     return (
-      <div className={`relative w-full h-full overflow-hidden bg-surface-subtle ${className}`}>
+      <div className={`relative w-full h-full overflow-hidden ${frameBg} ${className}`}>
         <img
           src={product.imageUrl}
           alt={product.imageAlt}
@@ -27,7 +31,7 @@ export function GarmentVisual({ product, className = '', priority = false }: Gar
           decoding={priority ? 'sync' : 'async'}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${product.imageClassName ?? 'object-center'}`}
+          className={`w-full h-full ${fitClass} transition-transform duration-500 ease-out group-hover:scale-[1.03] ${product.imageClassName ?? 'object-center'}`}
         />
       </div>
     );

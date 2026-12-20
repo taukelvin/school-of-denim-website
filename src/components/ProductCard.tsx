@@ -28,6 +28,11 @@ export function ProductCard({
         className="relative block w-full aspect-[3/4] overflow-hidden bg-surface-subtle text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-seafoam-ink"
       >
         <GarmentVisual product={product} priority={priority} />
+        {product.isComingSoon && (
+          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 text-[11px] font-medium tracking-[0.04em] text-canvas bg-soft-black">
+            {product.statusLabel ?? 'Coming Soon'}
+          </span>
+        )}
       </button>
 
       {/* Clean unboxed editorial metadata + aligned price baseline */}
@@ -35,12 +40,19 @@ export function ProductCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-ink-muted mb-1">
-              <span>{product.category}</span>
-              {product.isEnquiryOnly && (
+              <span>{product.silhouette ?? product.category}</span>
+              {product.isComingSoon ? (
                 <>
                   <span className="mx-1.5 text-seafoam-ink" aria-hidden="true">·</span>
-                  <span>Custom order</span>
+                  <span>Reference</span>
                 </>
+              ) : (
+                product.isEnquiryOnly && (
+                  <>
+                    <span className="mx-1.5 text-seafoam-ink" aria-hidden="true">·</span>
+                    <span>Custom order</span>
+                  </>
+                )
               )}
             </p>
             <h3 className="font-sans text-[15px] sm:text-base font-semibold text-soft-black leading-snug tracking-[0.005em]">
@@ -55,7 +67,9 @@ export function ProductCard({
           </div>
 
           <p className="font-mono text-[14px] sm:text-[15px] tabular-nums text-soft-black shrink-0 pt-0.5">
-            {product.isEnquiryOnly ? (
+            {product.isComingSoon ? (
+              <span className="font-sans text-xs font-medium text-ink-muted">Unavailable</span>
+            ) : product.isEnquiryOnly ? (
               <span className="font-sans text-xs font-medium text-seafoam-ink">Enquiry</span>
             ) : (
               product.priceLabel
@@ -65,7 +79,7 @@ export function ProductCard({
 
         {/* Actions */}
         <div className="mt-auto pt-3 border-t border-hairline flex items-center gap-2">
-          {!product.isEnquiryOnly ? (
+          {!product.isEnquiryOnly && !product.isComingSoon ? (
             <button
               type="button"
               onClick={() => onAddToBag(product)}
@@ -87,11 +101,15 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onWhatsApp(product)}
-            aria-label={`Order or enquire about ${product.name} on WhatsApp`}
+            aria-label={
+              product.isComingSoon
+                ? `Ask about upcoming design ${product.name} on WhatsApp`
+                : `Order or enquire about ${product.name} on WhatsApp`
+            }
             className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 text-xs font-semibold text-[#051A0D] bg-[#25D366] hover:bg-[#1EBE5B] rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
           >
             <WhatsAppIcon className="w-3.5 h-3.5" />
-            <span>WhatsApp</span>
+            <span>{product.isComingSoon ? 'Enquire' : 'WhatsApp'}</span>
           </button>
         </div>
       </div>
