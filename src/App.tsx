@@ -4,10 +4,11 @@ import {
   BRAND_INFO,
   CART_STORAGE_KEY,
 } from './config/brand';
-import { CATALOGUE_PRODUCTS, type Product } from './data/catalogue';
+import { CATALOGUE_PRODUCTS, getVariantById, type Product, type ProductVariant } from './data/catalogue';
 import {
   buildProductEnquiryMessage,
   buildWhatsAppUrl,
+  getCartItemKey,
   type CartItem,
 } from './utils/whatsapp';
 import { APP_ROUTES, Navbar } from './components/Navbar';
@@ -78,14 +79,15 @@ function loadSavedBag(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Array<{ id: string; quantity: number }>;
+    const parsed = JSON.parse(raw) as Array<{ id: string; variantId?: string; quantity: number }>;
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .map((entry) => {
+      .map((entry): CartItem | null => {
         const product = CATALOGUE_PRODUCTS.find((p) => p.id === entry.id);
-        if (!product || product.isEnquiryOnly || product.isComingSoon) return null;
+        if (!product || product.isEnquiryOnly) return null;
+        const variant = getVariantById(product, entry.variantId);
         const qty = Math.max(1, Math.min(20, Number(entry.quantity) || 1));
-        return { product, quantity: qty };
+        return { product, variant, quantity: qty };
       })
       .filter((item): item is CartItem => item !== null);
   } catch {
@@ -104,7 +106,7 @@ export default function App() {
 
   const [bagItems, setBagItems] = useState<CartItem[]>(() => loadSavedBag());
   const [bagOpen, setBagOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedModal, setSelectedModal] = useState<{ product: Product; variant?: ProductVariant } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Redirect any legacy hash URLs (#shop, #custom, #story, #contact) to clean paths
@@ -152,7 +154,11 @@ export default function App() {
   // Persist bag to localStorage
   useEffect(() => {
     try {
-      const compact = bagItems.map((item) => ({ id: item.product.id, quantity: item.quantity }));
+      const compact = bagItems.map((item) => ({
+        id: item.product.id,
+        variantId: item.variant?.id,
+        quantity: item.quantity,
+      }));
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(compact));
     } catch {
       // Ignore storage quota errors silently
@@ -180,32 +186,33 @@ export default function App() {
   }, []);
 
   const handleAddToBag = useCallback(
-    (product: Product, quantity = 1) => {
-      if (product.isEnquiryOnly || product.isComingSoon) {
-        handleSendWhatsApp(buildProductEnquiryMessage(product, 1));
-        return;
-      }
+    (product: Product, quantity = 1, variant?: ProductVariant) => {
+      const resolvedVariant = variant ?? getVariantById(product);
+      const itemKey = getCartItemKey(product.id, resolvedVariant?.id);
       setBagItems((prev) => {
-        const existing = prev.find((item) => item.product.id === product.id);
+        const existing = prev.find(
+          (item) => getCartItemKey(item.product.id, item.variant?.id) === itemKey,
+        );
         if (existing) {
           return prev.map((item) =>
-            item.product.id === product.id
+            getCartItemKey(item.product.id, item.variant?.id) === itemKey
               ? { ...item, quantity: Math.min(20, item.quantity + quantity) }
               : item,
           );
         }
-        return [...prev, { product, quantity }];
+        return [...prev, { product, variant: resolvedVariant, quantity }];
       });
-      showToast(`Added ${product.name} to bag`);
+      const label = resolvedVariant ? `${product.name} (${resolvedVariant.colorName})` : product.name;
+      showToast(`Added ${label} to bag`);
     },
-    [handleSendWhatsApp, showToast],
+    [showToast],
   );
 
-  const handleUpdateQuantity = useCallback((productId: string, delta: number) => {
+  const handleUpdateQuantity = useCallback((itemKey: string, delta: number) => {
     setBagItems((prev) =>
       prev
         .map((item) =>
-          item.product.id === productId
+          getCartItemKey(item.product.id, item.variant?.id) === itemKey
             ? { ...item, quantity: item.quantity + delta }
             : item,
         )
@@ -213,19 +220,40 @@ export default function App() {
     );
   }, []);
 
-  const handleRemoveItem = useCallback((productId: string) => {
-    setBagItems((prev) => prev.filter((item) => item.product.id !== productId));
+  const handleRemoveItem = useCallback((itemKey: string) => {
+    setBagItems((prev) =>
+      prev.filter((item) => getCartItemKey(item.product.id, item.variant?.id) !== itemKey),
+    );
   }, []);
 
   const handleClearBag = useCallback(() => {
     setBagItems([]);
   }, []);
 
+  const handleViewProduct = useCallback((product: Product, variant?: ProductVariant) => {
+    setSelectedModal({ product, variant: variant ?? getVariantById(product) });
+  }, []);
+
   const handleWhatsAppProduct = useCallback(
-    (product: Product, quantity = 1) => {
-      handleSendWhatsApp(buildProductEnquiryMessage(product, quantity));
+    (product: Product, quantity = 1, variant?: ProductVariant) => {
+      const resolvedVariant = variant ?? getVariantById(product);
+      handleSendWhatsApp(buildProductEnquiryMessage(product, quantity, resolvedVariant));
     },
     [handleSendWhatsApp],
+  );
+
+  const handleAddSingleToBag = useCallback(
+    (product: Product, variant?: ProductVariant) => {
+      handleAddToBag(product, 1, variant);
+    },
+    [handleAddToBag],
+  );
+
+  const handleWhatsAppSingleProduct = useCallback(
+    (product: Product, variant?: ProductVariant) => {
+      handleWhatsAppProduct(product, 1, variant);
+    },
+    [handleWhatsAppProduct],
   );
 
   const handleGeneralWhatsApp = useCallback(() => {
@@ -248,9 +276,9 @@ export default function App() {
             path={APP_ROUTES.home}
             element={
               <HomePage
-                onViewProduct={setSelectedProduct}
-                onAddToBag={(product) => handleAddToBag(product, 1)}
-                onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
+                onViewProduct={handleViewProduct}
+                onAddToBag={handleAddSingleToBag}
+                onWhatsAppProduct={handleWhatsAppSingleProduct}
                 onGeneralWhatsApp={handleGeneralWhatsApp}
               />
             }
@@ -259,9 +287,9 @@ export default function App() {
             path={APP_ROUTES.catalogue}
             element={
               <ShopPage
-                onViewProduct={setSelectedProduct}
-                onAddToBag={(product) => handleAddToBag(product, 1)}
-                onWhatsAppProduct={(product) => handleWhatsAppProduct(product, 1)}
+                onViewProduct={handleViewProduct}
+                onAddToBag={handleAddSingleToBag}
+                onWhatsAppProduct={handleWhatsAppSingleProduct}
                 onGeneralWhatsApp={handleGeneralWhatsApp}
               />
             }
@@ -285,8 +313,9 @@ export default function App() {
       <Footer onGeneralWhatsApp={handleGeneralWhatsApp} />
 
       <ProductModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        product={selectedModal?.product ?? null}
+        initialVariant={selectedModal?.variant}
+        onClose={() => setSelectedModal(null)}
         onAddToBag={handleAddToBag}
         onWhatsApp={handleWhatsAppProduct}
       />

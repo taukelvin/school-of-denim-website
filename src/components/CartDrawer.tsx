@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { buildCartCheckoutMessage, formatUsd, type CartItem } from '../utils/whatsapp';
+import { buildCartCheckoutMessage, formatUsd, getCartItemKey, type CartItem } from '../utils/whatsapp';
 import { GarmentVisual } from './GarmentVisual';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -8,8 +8,8 @@ interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
   items: CartItem[];
-  onUpdateQuantity: (productId: string, delta: number) => void;
-  onRemoveItem: (productId: string) => void;
+  onUpdateQuantity: (itemKey: string, delta: number) => void;
+  onRemoveItem: (itemKey: string) => void;
   onClearBag: () => void;
   onCheckoutWhatsApp: (message: string) => void;
 }
@@ -38,7 +38,7 @@ export function CartDrawer({
   if (!open) return null;
 
   const subtotal = items.reduce(
-    (sum, item) => sum + (item.product.price ?? 0) * item.quantity,
+    (sum, item) => sum + item.product.price * item.quantity,
     0,
   );
   const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -98,58 +98,76 @@ export function CartDrawer({
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-              {items.map(({ product, quantity }) => (
-                <div key={product.id} className="flex gap-4 pb-5 border-b border-hairline">
-                  <div className="w-20 aspect-[3/4] shrink-0 bg-surface-subtle overflow-hidden border border-hairline">
-                    <GarmentVisual product={product} />
-                  </div>
+              {items.map(({ product, variant, quantity }) => {
+                const itemKey = getCartItemKey(product.id, variant?.id);
+                const labelSuffix = variant ? ` (${variant.colorName})` : '';
 
-                  <div className="flex-1 min-w-0 flex flex-col justify-between">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-soft-black truncate">{product.name}</p>
-                        <p className="text-xs text-ink-muted mt-0.5">{product.category}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onRemoveItem(product.id)}
-                        aria-label={`Remove ${product.name}`}
-                        className="p-1.5 text-ink-muted hover:text-soft-black cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                return (
+                  <div key={itemKey} className="flex gap-4 pb-5 border-b border-hairline">
+                    <div className="w-20 aspect-[3/4] shrink-0 bg-surface-subtle overflow-hidden border border-hairline">
+                      <GarmentVisual product={product} variant={variant} />
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-3">
-                      <div className="flex items-center border border-hairline bg-canvas rounded-sm">
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-soft-black truncate">{product.name}</p>
+                          <p className="text-xs text-ink-muted mt-0.5 flex items-center gap-1.5">
+                            <span>{product.category}</span>
+                            {variant && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span
+                                  className="inline-block w-2.5 h-2.5 rounded-full border border-soft-black/20 shrink-0"
+                                  style={{ backgroundColor: variant.swatchHex }}
+                                  aria-hidden="true"
+                                />
+                                <span className="text-ink-body">{variant.colorName}</span>
+                              </>
+                            )}
+                          </p>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => onUpdateQuantity(product.id, -1)}
-                          aria-label={`Decrease ${product.name} quantity`}
-                          className="inline-flex items-center justify-center w-8 h-8 text-soft-black hover:bg-seafoam-tint cursor-pointer"
+                          onClick={() => onRemoveItem(itemKey)}
+                          aria-label={`Remove ${product.name}${labelSuffix}`}
+                          className="p-1.5 text-ink-muted hover:text-soft-black cursor-pointer"
                         >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="w-8 text-center font-mono text-xs tabular-nums text-soft-black">
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onUpdateQuantity(product.id, 1)}
-                          aria-label={`Increase ${product.name} quantity`}
-                          className="inline-flex items-center justify-center w-8 h-8 text-soft-black hover:bg-seafoam-tint cursor-pointer"
-                        >
-                          <Plus className="w-3 h-3" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <p className="font-mono text-sm tabular-nums text-soft-black">
-                        {product.price !== null ? formatUsd(product.price * quantity) : 'Enquiry'}
-                      </p>
+                      <div className="flex items-center justify-between gap-3 pt-3">
+                        <div className="flex items-center border border-hairline bg-canvas rounded-sm">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(itemKey, -1)}
+                            aria-label={`Decrease ${product.name}${labelSuffix} quantity`}
+                            className="inline-flex items-center justify-center w-8 h-8 text-soft-black hover:bg-seafoam-tint cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="w-8 text-center font-mono text-xs tabular-nums text-soft-black">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(itemKey, 1)}
+                            aria-label={`Increase ${product.name}${labelSuffix} quantity`}
+                            className="inline-flex items-center justify-center w-8 h-8 text-soft-black hover:bg-seafoam-tint cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+
+                        <p className="font-mono text-sm tabular-nums text-soft-black">
+                          {formatUsd(product.price * quantity)}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {/* Optional WhatsApp order context */}
               <div className="space-y-3 pt-2">

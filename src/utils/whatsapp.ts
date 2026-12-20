@@ -1,9 +1,15 @@
 import { BRAND_INFO } from '../config/brand';
-import type { Product } from '../data/catalogue';
+import type { Product, ProductVariant } from '../data/catalogue';
 
 export interface CartItem {
   product: Product;
+  variant?: ProductVariant;
   quantity: number;
+}
+
+/** Unique storage/React key distinguishing different colour variations of the same design. */
+export function getCartItemKey(productId: string, variantId?: string): string {
+  return variantId ? `${productId}::${variantId}` : productId;
 }
 
 /** Strips non-digits so phone numbers match wa.me requirements. */
@@ -22,33 +28,27 @@ export function formatUsd(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
 
-export function buildProductEnquiryMessage(product: Product, quantity = 1): string {
-  if (product.isComingSoon) {
-    return [
-      `Hello Andile, I found ${BRAND_INFO.name} through your website.`,
-      `I would like to ask for updates on the upcoming piece: ${product.name}.`,
-      `Please let me know when sizes, pricing, and availability are confirmed.`,
-    ].join('\n');
-  }
-
-  if (product.isEnquiryOnly || product.price === null) {
-    return [
-      `Hello Andile, I found ${BRAND_INFO.name} through your website.`,
-      `I would like to enquire about a custom order for: ${product.name}.`,
-      `Please share available designs, sizing options, and pricing.`,
-    ].join('\n');
-  }
-
+export function buildProductEnquiryMessage(
+  product: Product,
+  quantity = 1,
+  variant?: ProductVariant,
+): string {
   const lineTotal = product.price * quantity;
-  return [
+  const lines = [
     `Hello Andile, I found ${BRAND_INFO.name} through your website.`,
     `I would like to order / enquire about:`,
     `- Product: ${product.name}`,
+  ];
+  if (variant) {
+    lines.push(`- Colour: ${variant.colorName}`);
+  }
+  lines.push(
     `- Listed price: ${formatUsd(product.price)} USD`,
     `- Quantity: ${quantity}`,
     `- Estimated subtotal: ${formatUsd(lineTotal)} USD`,
     `Please confirm availability, sizing, and next steps.`,
-  ].join('\n');
+  );
+  return lines.join('\n');
 }
 
 export function buildCartCheckoutMessage(
@@ -61,22 +61,19 @@ export function buildCartCheckoutMessage(
     `I would like to place the following order enquiry:`,
   ];
   let subtotal = 0;
-  let hasEnquiryItem = false;
 
-  items.forEach(({ product, quantity }) => {
-    if (product.isEnquiryOnly || product.price === null) {
-      hasEnquiryItem = true;
-      lines.push(`- ${quantity} × ${product.name} (Price on enquiry)`);
-    } else {
-      const lineTotal = product.price * quantity;
-      subtotal += lineTotal;
-      lines.push(`- ${quantity} × ${product.name} — ${formatUsd(product.price)} each (${formatUsd(lineTotal)} USD)`);
-    }
+  items.forEach(({ product, variant, quantity }) => {
+    const lineTotal = product.price * quantity;
+    subtotal += lineTotal;
+    const colourSuffix = variant ? ` (${variant.colorName})` : '';
+    lines.push(
+      `- ${quantity} × ${product.name}${colourSuffix} — ${formatUsd(product.price)} each (${formatUsd(lineTotal)} USD)`,
+    );
   });
 
   if (subtotal > 0) {
     lines.push('');
-    lines.push(`Priced items subtotal: ${formatUsd(subtotal)} USD${hasEnquiryItem ? ' (plus enquiry items above)' : ''}`);
+    lines.push(`Estimated subtotal: ${formatUsd(subtotal)} USD`);
   }
 
   if (customerName.trim()) {

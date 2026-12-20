@@ -1,22 +1,27 @@
 import { ArrowRight, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BRAND_INFO, EDITORIAL_IMAGES } from '../config/brand';
-import { CATALOGUE_PRODUCTS, type Product, type ProductCategory } from '../data/catalogue';
+import {
+  CATALOGUE_PRODUCTS,
+  type Product,
+  type ProductCategory,
+  type ProductVariant,
+} from '../data/catalogue';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { APP_ROUTES } from '../components/Navbar';
 
 interface HomePageProps {
-  onViewProduct: (product: Product) => void;
-  onAddToBag: (product: Product) => void;
-  onWhatsAppProduct: (product: Product) => void;
+  onViewProduct: (product: Product, variant?: ProductVariant) => void;
+  onAddToBag: (product: Product, variant?: ProductVariant) => void;
+  onWhatsAppProduct: (product: Product, variant?: ProductVariant) => void;
   onGeneralWhatsApp: () => void;
 }
 
 const CATEGORY_LINKS: Array<{ category: ProductCategory; label: string; note: string }> = [
   { category: 'Jeans', label: 'Jeans', note: 'From $15 · Wide-leg, patched & patchwork' },
   { category: 'Jorts', label: 'Jorts', note: 'From $15 · Wide-leg cargo & patchwork' },
-  { category: 'Cargo Denim', label: 'Cargo Denim', note: '$15 · Double-pocket jeans & jorts' },
+  { category: 'Cargo Denim', label: 'Cargo Denim', note: '$15 · 4 colours · Jeans & jorts' },
   { category: 'Sets', label: '2 Piece Denim', note: '$40 · Coordinated shirt & jorts set' },
 ];
 

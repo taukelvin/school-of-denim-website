@@ -1,23 +1,39 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import type { Product } from '../data/catalogue';
+import type { Product, ProductVariant } from '../data/catalogue';
 import { formatUsd } from '../utils/whatsapp';
-import { GarmentVisual } from './GarmentVisual';
+import { GarmentVisual, ProductGallery } from './GarmentVisual';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ProductModalProps {
   product: Product | null;
+  initialVariant?: ProductVariant;
   onClose: () => void;
-  onAddToBag: (product: Product, quantity: number) => void;
-  onWhatsApp: (product: Product, quantity: number) => void;
+  onAddToBag: (product: Product, quantity: number, variant?: ProductVariant) => void;
+  onWhatsApp: (product: Product, quantity: number, variant?: ProductVariant) => void;
 }
 
-export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: ProductModalProps) {
+export function ProductModal({
+  product,
+  initialVariant,
+  onClose,
+  onAddToBag,
+  onWhatsApp,
+}: ProductModalProps) {
   const [quantity, setQuantity] = useState(1);
+  const [variantIndex, setVariantIndex] = useState(0);
 
   useEffect(() => {
     setQuantity(1);
-  }, [product?.id]);
+    if (!product?.variants?.length) {
+      setVariantIndex(0);
+      return;
+    }
+    const idx = initialVariant
+      ? product.variants.findIndex((v) => v.id === initialVariant.id)
+      : 0;
+    setVariantIndex(idx >= 0 ? idx : 0);
+  }, [product?.id, initialVariant?.id]);
 
   useEffect(() => {
     if (!product) return;
@@ -30,7 +46,10 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
 
   if (!product) return null;
 
-  const estimatedTotal = product.price !== null ? formatUsd(product.price * quantity) : null;
+  const variants = product.variants ?? [];
+  const hasVariants = variants.length > 1;
+  const selectedVariant = hasVariants ? variants[variantIndex] : variants[0];
+  const estimatedTotal = formatUsd(product.price * quantity);
 
   return (
     <div
@@ -53,13 +72,19 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
           <X className="w-4 h-4" />
         </button>
 
-        {/* Left: Garment Visual */}
-        <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[520px] bg-surface-subtle">
-          <GarmentVisual product={product} priority />
-          {product.isComingSoon && (
-            <span className="absolute top-4 left-4 z-10 px-3 py-1 text-xs font-medium tracking-[0.04em] text-canvas bg-soft-black">
-              {product.statusLabel ?? 'Coming Soon'}
-            </span>
+        {/* Left: Swipeable colour gallery or single photo */}
+        <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[540px] bg-surface-subtle overflow-hidden">
+          {hasVariants ? (
+            <ProductGallery
+              product={product}
+              variants={variants}
+              activeIndex={variantIndex}
+              onSelectIndex={setVariantIndex}
+              priority
+              size="modal"
+            />
+          ) : (
+            <GarmentVisual product={product} variant={selectedVariant} priority />
           )}
         </div>
 
@@ -76,12 +101,6 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
                   <span>{product.silhouette}</span>
                 </>
               )}
-              {product.isComingSoon && (
-                <>
-                  <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
-                  <span>Coming Soon</span>
-                </>
-              )}
             </p>
             <h2
               id="product-modal-title"
@@ -90,25 +109,55 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
               {product.name}
             </h2>
             <p className="mt-3 font-mono text-xl tabular-nums text-soft-black">
-              {product.isComingSoon ? (
-                <span className="font-sans text-base font-medium text-ink-muted">
-                  Coming soon · Currently unavailable
-                </span>
-              ) : (
-                <>
-                  {product.priceLabel}{' '}
-                  <span className="font-sans text-xs text-ink-muted ml-1">USD</span>
-                </>
-              )}
+              {product.priceLabel}{' '}
+              <span className="font-sans text-xs text-ink-muted ml-1">USD</span>
             </p>
-            {!product.isComingSoon && product.priceBasis && (
+            {product.priceBasis && (
               <p className="mt-1 text-xs text-ink-muted">{product.priceBasis}</p>
             )}
           </div>
 
-          {product.isComingSoon && (
-            <div className="px-4 py-3 bg-surface-subtle border border-hairline border-l-2 border-l-seafoam text-xs leading-relaxed text-ink-body">
-              Upcoming release — not currently available for purchase. Message School of Denim on WhatsApp to ask for availability updates.
+          {/* Interactive colour variation selector */}
+          {hasVariants && selectedVariant && (
+            <div className="border-t border-hairline pt-5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-semibold text-soft-black tracking-[0.04em]">
+                  Colour
+                </span>
+                <span className="text-xs font-medium text-seafoam-ink">
+                  {selectedVariant.colorName}
+                </span>
+              </div>
+              <div
+                className="flex flex-wrap gap-2"
+                role="radiogroup"
+                aria-label={`Select ${product.name} colour`}
+              >
+                {variants.map((variant, idx) => {
+                  const isSelected = idx === variantIndex;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => setVariantIndex(idx)}
+                      className={`inline-flex items-center gap-2 h-9 px-3 text-xs font-medium rounded-sm border transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-seafoam-tint border-seafoam-ink text-soft-black font-semibold'
+                          : 'bg-canvas border-hairline text-ink-muted hover:text-soft-black hover:border-soft-black/40'
+                      }`}
+                    >
+                      <span
+                        className="w-3 h-3 rounded-full border border-soft-black/20 shrink-0"
+                        style={{ backgroundColor: variant.swatchHex }}
+                        aria-hidden="true"
+                      />
+                      <span>{variant.colorName}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -130,67 +179,59 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
             </ul>
           </div>
 
-          {!product.isEnquiryOnly && !product.isComingSoon && (
-            <div className="border-t border-hairline pt-5 flex items-center justify-between gap-4">
-              <span className="text-xs font-medium text-ink-muted">Quantity</span>
-              <div className="flex items-center border border-hairline rounded-sm bg-canvas">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  className="inline-flex items-center justify-center w-10 h-10 text-soft-black hover:bg-seafoam-tint cursor-pointer"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </button>
-                <span className="w-10 text-center font-mono text-sm tabular-nums text-soft-black">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                  aria-label="Increase quantity"
-                  className="inline-flex items-center justify-center w-10 h-10 text-soft-black hover:bg-seafoam-tint cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
+          <div className="border-t border-hairline pt-5 flex items-center justify-between gap-4">
+            <span className="text-xs font-medium text-ink-muted">Quantity</span>
+            <div className="flex items-center border border-hairline rounded-sm bg-canvas">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                aria-label="Decrease quantity"
+                className="inline-flex items-center justify-center w-10 h-10 text-soft-black hover:bg-seafoam-tint cursor-pointer"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <span className="w-10 text-center font-mono text-sm tabular-nums text-soft-black">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                aria-label="Increase quantity"
+                className="inline-flex items-center justify-center w-10 h-10 text-soft-black hover:bg-seafoam-tint cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
             </div>
-          )}
+          </div>
 
           <div className="mt-auto space-y-3 pt-2">
             <button
               type="button"
-              onClick={() => onWhatsApp(product, quantity)}
+              onClick={() => onWhatsApp(product, quantity, selectedVariant)}
               className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-semibold text-[#051A0D] bg-[#25D366] hover:bg-[#1EBE5B] rounded-sm transition-colors cursor-pointer"
             >
               <WhatsAppIcon className="w-4 h-4" />
               <span>
-                {product.isComingSoon
-                  ? 'Ask for Updates on WhatsApp'
-                  : product.isEnquiryOnly
-                    ? 'Enquire on WhatsApp'
-                    : `Order on WhatsApp${estimatedTotal ? ` · ${estimatedTotal}` : ''}`}
+                Order on WhatsApp{selectedVariant ? ` (${selectedVariant.colorName})` : ''} · {estimatedTotal}
               </span>
             </button>
 
-            {!product.isEnquiryOnly && !product.isComingSoon && (
-              <button
-                type="button"
-                onClick={() => {
-                  onAddToBag(product, quantity);
-                  onClose();
-                }}
-                className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4 text-soft-black" aria-hidden="true" />
-                <span>Add {quantity > 1 ? `${quantity} items` : ''} to Bag</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                onAddToBag(product, quantity, selectedVariant);
+                onClose();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4 text-soft-black" aria-hidden="true" />
+              <span>
+                Add {quantity > 1 ? `${quantity} ` : ''}to Bag{selectedVariant ? ` · ${selectedVariant.colorName}` : ''}
+              </span>
+            </button>
 
             <p className="text-xs leading-relaxed text-ink-muted pt-1">
-              {product.isComingSoon
-                ? product.audienceNote
-                : `${product.audienceNote} Order confirmation and payment arrangements are handled directly with School of Denim through WhatsApp.`}
+              {product.audienceNote} Order confirmation and payment arrangements are handled directly with School of Denim through WhatsApp.
             </p>
           </div>
         </div>

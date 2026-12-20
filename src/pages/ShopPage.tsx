@@ -7,14 +7,15 @@ import {
   WHATSAPP_PRICE_GUIDE,
   type Product,
   type ProductCategory,
+  type ProductVariant,
 } from '../data/catalogue';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 
 interface ShopPageProps {
-  onViewProduct: (product: Product) => void;
-  onAddToBag: (product: Product) => void;
-  onWhatsAppProduct: (product: Product) => void;
+  onViewProduct: (product: Product, variant?: ProductVariant) => void;
+  onAddToBag: (product: Product, variant?: ProductVariant) => void;
+  onWhatsAppProduct: (product: Product, variant?: ProductVariant) => void;
   onGeneralWhatsApp: () => void;
 }
 
@@ -51,9 +52,9 @@ export function ShopPage({
     }
   };
 
-  const { activeProducts, comingSoonProducts } = useMemo(() => {
+  const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const matches = CATALOGUE_PRODUCTS.filter((item) => {
+    const list = CATALOGUE_PRODUCTS.filter((item) => {
       const matchesCat =
         activeCategory === 'All' || item.categories.includes(activeCategory);
       const matchesCargoSub =
@@ -64,27 +65,31 @@ export function ShopPage({
         !query ||
         item.name.toLowerCase().includes(query) ||
         item.categories.some((c) => c.toLowerCase().includes(query)) ||
-        (item.wash?.toLowerCase().includes(query) ?? false) ||
         (item.silhouette?.toLowerCase().includes(query) ?? false) ||
+        (item.variants?.some((v) => v.colorName.toLowerCase().includes(query)) ?? false) ||
         item.summary.toLowerCase().includes(query);
       return matchesCat && matchesCargoSub && matchesQuery;
     });
 
-    const active = matches.filter((p) => !p.isComingSoon);
-    const upcoming = matches.filter((p) => Boolean(p.isComingSoon));
-
-    const sortedActive =
-      sortBy === 'price-asc'
-        ? [...active].sort((a, b) => (a.price ?? 0) - (b.price ?? 0))
-        : sortBy === 'price-desc'
-          ? [...active].sort((a, b) => (b.price ?? 0) - (a.price ?? 0))
-          : active;
-
-    return { activeProducts: sortedActive, comingSoonProducts: upcoming };
+    if (sortBy === 'price-asc') {
+      return [...list].sort((a, b) => a.price - b.price);
+    }
+    if (sortBy === 'price-desc') {
+      return [...list].sort((a, b) => b.price - a.price);
+    }
+    return list;
   }, [activeCategory, cargoFilter, searchQuery, sortBy]);
 
+  const totalColourOptions = useMemo(
+    () =>
+      filteredProducts.reduce(
+        (sum, item) => sum + (item.variants?.length ? item.variants.length : 1),
+        0,
+      ),
+    [filteredProducts],
+  );
+
   const isCargoView = activeCategory === 'Cargo Denim';
-  const totalMatches = activeProducts.length + comingSoonProducts.length;
 
   return (
     <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
@@ -97,8 +102,8 @@ export function ShopPage({
           </h1>
           <p className="mt-3 text-sm sm:text-[15px] text-ink-muted max-w-xl">
             {isCargoView
-              ? 'Wide-leg double-pocket cargo jeans and jorts in black, dark indigo, and blue denim, plus our upcoming washed charcoal releases below.'
-              : 'Shop photographed School of Denim jeans, jorts, wide-leg cargo denim, and two-piece sets priced in USD to match our WhatsApp Business catalogue.'}
+              ? 'One listing per silhouette — swipe or pick a colour to compare Black, Washed Black, Charcoal, and Blue across our wide-leg double-pocket cargo jeans and jorts.'
+              : 'Each distinct design is listed once, with matching colour washes grouped inside a swipeable gallery at one unified USD price aligned with our WhatsApp Business catalogue.'}
           </p>
         </div>
 
@@ -152,7 +157,7 @@ export function ShopPage({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search jeans, jorts, cargo..."
+              placeholder="Search jeans, jorts, charcoal..."
               aria-label="Search catalogue"
               className="w-full h-10 pl-10 pr-9 bg-canvas border border-hairline focus:border-seafoam-ink focus:outline-none text-sm text-soft-black placeholder:text-ink-subtle rounded-sm"
             />
@@ -212,16 +217,16 @@ export function ShopPage({
 
       {/* Accurate count line */}
       <p className="text-xs text-ink-muted mb-6 font-mono tabular-nums">
-        {activeProducts.length} {activeProducts.length === 1 ? 'active product' : 'active products'}
-        {comingSoonProducts.length > 0
-          ? ` · ${comingSoonProducts.length} coming soon`
+        {filteredProducts.length} {filteredProducts.length === 1 ? 'design' : 'designs'}
+        {totalColourOptions > filteredProducts.length
+          ? ` · ${totalColourOptions} colour options`
           : ''}
       </p>
 
-      {/* Product Grids */}
-      {totalMatches === 0 ? (
+      {/* Product Grid */}
+      {filteredProducts.length === 0 ? (
         <div className="py-20 text-center bg-canvas border border-hairline">
-          <p className="text-base font-medium text-soft-black mb-2">No matching items found</p>
+          <p className="text-base font-medium text-soft-black mb-2">No matching designs found</p>
           <p className="text-sm text-ink-muted mb-6">
             Try another search term or switch back to all categories.
           </p>
@@ -238,65 +243,18 @@ export function ShopPage({
           </button>
         </div>
       ) : (
-        <>
-          {/* Active priced catalogue */}
-          {activeProducts.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-              {activeProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onView={onViewProduct}
-                  onAddToBag={onAddToBag}
-                  onWhatsApp={onWhatsAppProduct}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Separate Coming Soon section (strictly <= 2 upcoming releases) */}
-          {comingSoonProducts.length > 0 && (
-            <section
-              id="coming-soon"
-              aria-labelledby="coming-soon-heading"
-              className={
-                activeProducts.length > 0 ? 'mt-16 pt-12 border-t border-hairline' : ''
-              }
-            >
-              <div className="max-w-2xl mb-8">
-                <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                  <span className="px-2.5 py-0.5 text-[11px] font-medium tracking-[0.04em] bg-soft-black text-canvas">
-                    Coming Soon
-                  </span>
-                  <span className="text-xs font-medium text-seafoam-ink">
-                    Upcoming releases
-                  </span>
-                </div>
-                <h2
-                  id="coming-soon-heading"
-                  className="font-display text-3xl sm:text-4xl font-semibold tracking-[0.02em] text-soft-black"
-                >
-                  Coming Soon
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
-                  Preview upcoming washed charcoal cargo releases. These pieces are not currently available for purchase — message us on WhatsApp to ask for release updates.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                {comingSoonProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onView={onViewProduct}
-                    onAddToBag={onAddToBag}
-                    onWhatsApp={onWhatsAppProduct}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {filteredProducts.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              priority={index < 2}
+              onView={onViewProduct}
+              onAddToBag={onAddToBag}
+              onWhatsApp={onWhatsAppProduct}
+            />
+          ))}
+        </div>
       )}
 
       {/* Original WhatsApp Business Price Guide */}
@@ -316,7 +274,7 @@ export function ShopPage({
               Standard Catalogue Prices (USD)
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-ink-muted">
-              Every active price matches the School of Denim WhatsApp Business catalogue. Ask on WhatsApp for additional classic washes, patched women’s pieces, or custom denim requests.
+              Every listed price matches the School of Denim WhatsApp Business catalogue. Ask on WhatsApp for additional classic washes, patched women’s pieces, or custom denim requests.
             </p>
           </div>
           <button
@@ -345,12 +303,9 @@ export function ShopPage({
       </section>
 
       {/* Clear Ordering Note */}
-      <div className="mt-10 pt-6 border-t border-hairline text-xs leading-relaxed text-ink-muted max-w-2xl space-y-2">
+      <div className="mt-10 pt-6 border-t border-hairline text-xs leading-relaxed text-ink-muted max-w-2xl">
         <p>
-          All active listings show verified USD selling prices aligned with the School of Denim WhatsApp Business catalogue. Sizing, availability, and payment arrangements are confirmed directly with Andile Khumalo on WhatsApp.
-        </p>
-        <p>
-          Coming Soon items are displayed separately for preview only and cannot be added to the shopping bag until available for purchase.
+          All listings show verified USD selling prices aligned with the School of Denim WhatsApp Business catalogue. Swipe through colour photos or select a colour swatch before adding to bag or messaging Andile Khumalo on WhatsApp.
         </p>
       </div>
     </div>
