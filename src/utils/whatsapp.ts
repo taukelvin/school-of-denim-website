@@ -26,8 +26,8 @@ export function buildProductEnquiryMessage(product: Product, quantity = 1): stri
   if (product.isComingSoon) {
     return [
       `Hello Andile, I found ${BRAND_INFO.name} through your website.`,
-      `I saw the upcoming Cargo Denim reference design: ${product.name}.`,
-      `Please let me know if and when production status, sizes, and pricing are confirmed.`,
+      `I would like to ask for updates on the upcoming piece: ${product.name}.`,
+      `Please let me know when sizes, pricing, and availability are confirmed.`,
     ].join('\n');
   }
 

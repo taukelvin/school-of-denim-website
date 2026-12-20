@@ -76,18 +76,11 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
                   <span>{product.silhouette}</span>
                 </>
               )}
-              {product.isComingSoon ? (
+              {product.isComingSoon && (
                 <>
                   <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
-                  <span>Design reference</span>
+                  <span>Coming Soon</span>
                 </>
-              ) : (
-                product.isEnquiryOnly && (
-                  <>
-                    <span className="mx-1.5 text-seafoam" aria-hidden="true">·</span>
-                    <span>Custom order</span>
-                  </>
-                )
               )}
             </p>
             <h2
@@ -101,10 +94,6 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
                 <span className="font-sans text-base font-medium text-ink-muted">
                   Coming soon · Currently unavailable
                 </span>
-              ) : product.isEnquiryOnly ? (
-                <span className="font-sans text-base font-medium text-seafoam-ink">
-                  Price on enquiry
-                </span>
               ) : (
                 <>
                   {product.priceLabel}{' '}
@@ -112,11 +101,14 @@ export function ProductModal({ product, onClose, onAddToBag, onWhatsApp }: Produ
                 </>
               )}
             </p>
+            {!product.isComingSoon && product.priceBasis && (
+              <p className="mt-1 text-xs text-ink-muted">{product.priceBasis}</p>
+            )}
           </div>
 
           {product.isComingSoon && (
             <div className="px-4 py-3 bg-surface-subtle border border-hairline border-l-2 border-l-seafoam text-xs leading-relaxed text-ink-body">
-              Supplied design reference only. This piece is not currently available to order, and production status, sizes, and final pricing have not yet been confirmed.
+              Upcoming release — not currently available for purchase. Message School of Denim on WhatsApp to ask for availability updates.
             </div>
           )}
 

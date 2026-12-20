@@ -38,18 +38,6 @@
   }
 }
 
-/* Subtle diagonal woven twill texture for garment pattern plates */
-.denim-twill-surface {
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(23, 28, 27, 0.032) 0px,
-      rgba(23, 28, 27, 0.032) 1px,
-      transparent 1px,
-      transparent 5px
-    );
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

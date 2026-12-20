@@ -1,65 +1,85 @@
-export type ProductCategory = 'Jeans' | 'Jorts' | 'Cargo Denim' | 'Sets' | 'Jackets' | 'Shirts';
-
-export type PlateStyle =
-  | 'jorts_light'
-  | 'patched_denim_women'
-  | 'baggy_jorts_dark'
-  | 'customised_jeans_panel'
-  | 'customised_jorts_washed'
-  | 'classic_jeans'
-  | 'denim_jackets_enquiry'
-  | 'denim_shirts_enquiry';
+export type ProductCategory = 'Jeans' | 'Jorts' | 'Cargo Denim' | 'Sets';
 
 export interface Product {
   id: string;
   slug: string;
   name: string;
+  /** Primary display category label. */
   category: ProductCategory;
-  /** Exact USD price from the WhatsApp Business catalogue, or null for custom/coming-soon entries. */
+  /** All filter categories this record belongs to (prevents duplicate product records). */
+  categories: ProductCategory[];
+  /** Exact USD selling price matching the School of Denim WhatsApp Business catalogue, or null for Coming Soon items. */
   price: number | null;
   priceLabel: string;
   isEnquiryOnly: boolean;
-  /** Marks upcoming/reference designs not yet confirmed in production or available to buy. */
+  /** Marks upcoming designs displayed strictly in the separate Coming Soon section (never purchasable). */
   isComingSoon?: boolean;
-  /** Short status label shown when availability is unconfirmed (e.g. "Coming Soon"). */
+  /** Short status label shown for Coming Soon entries. */
   statusLabel?: string;
-  /** Optional wash/colour label for variant collections. */
+  /** Optional wash/colour label. */
   wash?: string;
-  /** Optional silhouette subtype (e.g. "Wide-Leg Jeans" or "Wide-Leg Jorts"). */
+  /** Optional silhouette label (e.g. "Wide-Leg Jeans" or "Wide-Leg Jorts"). */
   silhouette?: string;
-  /** True when the photo is a supplied design reference rather than manufactured stock. */
-  isReferenceImage?: boolean;
+  /** Optional reference note explaining the matched WhatsApp catalogue pricing tier. */
+  priceBasis?: string;
+  /** True when full garment outline (waistband, pockets, hem) should render uncropped with object-contain. */
+  preserveFullFrame?: boolean;
   featured: boolean;
-  /** Dedicated fashion photograph or supplied reference image path (unique per product, never reused). */
-  imageUrl?: string;
+  /** Unique real product photograph path (strictly one photo per product, never reused). */
+  imageUrl: string;
   /** CSS fit/crop framing refinement so garment silhouettes and pockets remain intact. */
   imageClassName?: string;
   imageAlt: string;
-  /** Unique bespoke garment construction plate when no photo has been generated yet. */
-  plateStyle?: PlateStyle;
   summary: string;
   details: string[];
   audienceNote: string;
 }
 
+export interface WhatsAppPriceGuideItem {
+  name: string;
+  price: string;
+  category: ProductCategory;
+}
+
 /**
- * Verified catalogue entries sourced directly from the School of Denim WhatsApp Business catalogue
- * plus enquiry-only categories (Denim Jackets & Denim Shirts) with zero invented prices.
- * No duplicate entries.
+ * Exact original School of Denim WhatsApp Business catalogue prices (USD).
+ * Displayed as a concise reference guide so customers know every established price tier.
+ */
+export const WHATSAPP_PRICE_GUIDE: WhatsAppPriceGuideItem[] = [
+  { name: 'Jeans', price: '$10.00', category: 'Jeans' },
+  { name: 'Jorts', price: '$12.00', category: 'Jorts' },
+  { name: 'Baggy jorts', price: '$15.00', category: 'Jorts' },
+  { name: 'Customised jeans', price: '$15.00', category: 'Jeans' },
+  { name: 'Customised jorts', price: '$15.00', category: 'Jorts' },
+  { name: 'Patched jeans women', price: '$20.00', category: 'Jeans' },
+  { name: 'Patched denim women', price: '$20.00', category: 'Jeans' },
+  { name: 'Patchwork Jeans', price: '$25.00', category: 'Jeans' },
+  { name: 'Patchwork jorts men', price: '$25.00', category: 'Jorts' },
+  { name: '2 piece denim', price: '$40.00', category: 'Sets' },
+];
+
+/**
+ * Verified catalogue using exclusively actual supplied product photographs.
+ * Zero sewing patterns, technical sketches, illustrations, mockups, or duplicate images.
+ *
+ * Active catalogue: 10 priced USD items (each with a unique photograph).
+ * Separate Coming Soon section: 2 upcoming Washed Charcoal cargo items (no Add to Bag).
  */
 export const CATALOGUE_PRODUCTS: Product[] = [
+  // --- Active Featured Collection (original WhatsApp catalogue photography) ---
   {
     id: '2-piece-denim',
     slug: '2-piece-denim',
     name: '2 Piece Denim',
     category: 'Sets',
+    categories: ['Sets'],
     price: 40,
     priceLabel: '$40.00',
     isEnquiryOnly: false,
     featured: true,
     imageUrl: '/src/assets/images/product_two_piece_denim_1797614523197.jpg',
-    imageClassName: 'object-bottom scale-[1.10] origin-bottom',
-    imageAlt: 'Matching black two-piece denim set with boxy short-sleeve shirt and baggy jorts featuring white contrast topstitching, photographed from the neck down',
+    imageClassName: 'object-bottom scale-[1.06] origin-bottom',
+    imageAlt: 'Matching black two-piece denim set with boxy short-sleeve shirt and baggy jorts featuring white contrast topstitching',
     summary: 'Coordinated short-sleeve boxy denim shirt and baggy knee-length jorts finished with crisp contrast stitching.',
     details: [
       'Matching two-piece denim outfit',
@@ -74,13 +94,14 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     slug: 'patchwork-jorts-men',
     name: 'Patchwork Jorts Men',
     category: 'Jorts',
+    categories: ['Jorts'],
     price: 25,
     priceLabel: '$25.00',
     isEnquiryOnly: false,
     featured: true,
     imageUrl: '/src/assets/images/product_patchwork_jorts_men_1797614525919.jpg',
     imageClassName: 'object-center',
-    imageAlt: 'Men’s baggy medium-wash patchwork denim jorts with layered distressed panels and raw hems, photographed from the waist down',
+    imageAlt: 'Men’s baggy medium-wash patchwork denim jorts with layered distressed panels and raw hems',
     summary: 'Layered medium-wash men’s jorts constructed with multi-panel patchwork and textured frayed edges.',
     details: [
       'Baggy below-the-knee jorts cut',
@@ -95,13 +116,14 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     slug: 'patched-jeans-women',
     name: 'Patched Jeans Women',
     category: 'Jeans',
+    categories: ['Jeans'],
     price: 20,
     priceLabel: '$20.00',
     isEnquiryOnly: false,
     featured: true,
     imageUrl: '/src/assets/images/product_patched_jeans_women_1797614526443.jpg',
     imageClassName: 'object-center',
-    imageAlt: 'Women’s light-wash wide-leg denim jeans with vertical taupe-grey contrast side panels, photographed from the waist down',
+    imageAlt: 'Women’s light-wash wide-leg denim jeans with vertical taupe-grey contrast side panels',
     summary: 'Light-wash wide-leg women’s jeans accented with stitched contrast fabric panels running down each outer leg.',
     details: [
       'High-waisted wide-leg denim cut',
@@ -116,13 +138,14 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     slug: 'patchwork-jeans',
     name: 'Patchwork Jeans',
     category: 'Jeans',
+    categories: ['Jeans'],
     price: 25,
     priceLabel: '$25.00',
     isEnquiryOnly: false,
     featured: true,
     imageUrl: '/src/assets/images/product_patchwork_jeans_1797614526554.jpg',
     imageClassName: 'object-center',
-    imageAlt: 'Reconstructed dark charcoal and washed-grey wavy-panel patchwork denim jeans flat-lay studio photograph',
+    imageAlt: 'Reconstructed dark charcoal and washed-grey wavy-panel patchwork denim jeans',
     summary: 'Reconstructed dark charcoal and washed-slate jeans assembled with curved wavy panels and contrast seams.',
     details: [
       'Asymmetric curved patchwork construction',
@@ -132,185 +155,27 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     ],
     audienceNote: 'Enquire on WhatsApp to confirm exact measurements and piece availability.',
   },
-  {
-    id: 'jorts',
-    slug: 'jorts',
-    name: 'Jorts',
-    category: 'Jorts',
-    price: 12,
-    priceLabel: '$12.00',
-    isEnquiryOnly: false,
-    featured: false,
-    plateStyle: 'jorts_light',
-    imageAlt: 'Light-wash wide-cut denim jorts garment silhouette plate',
-    summary: 'Everyday light-wash denim jorts cut with a relaxed, wide leg for warm Bulawayo days.',
-    details: [
-      'Classic light-wash denim',
-      'Relaxed wide-leg knee silhouette',
-      'Standard five-pocket construction',
-      'Easy daily streetwear staple',
-    ],
-    audienceNote: 'Enquire on WhatsApp to confirm available waist sizes.',
-  },
-  {
-    id: 'patched-denim-women',
-    slug: 'patched-denim-women',
-    name: 'Patched Denim Women',
-    category: 'Jeans',
-    price: 20,
-    priceLabel: '$20.00',
-    isEnquiryOnly: false,
-    featured: false,
-    plateStyle: 'patched_denim_women',
-    imageAlt: 'Women’s medium-wash wide-leg patched denim jeans silhouette plate',
-    summary: 'Medium-wash women’s wide-leg denim tailored with bold geometric patching and reworked rear styling.',
-    details: [
-      'Medium-wash wide-leg silhouette',
-      'Signature geometric patched detail',
-      'Structured cotton denim drape',
-      'Individually finished by hand',
-    ],
-    audienceNote: 'Enquire on WhatsApp to confirm current stock and fit.',
-  },
-  {
-    id: 'baggy-jorts',
-    slug: 'baggy-jorts',
-    name: 'Baggy Jorts',
-    category: 'Jorts',
-    price: 15,
-    priceLabel: '$15.00',
-    isEnquiryOnly: false,
-    featured: false,
-    plateStyle: 'baggy_jorts_dark',
-    imageAlt: 'Dark charcoal oversized baggy denim jorts silhouette plate',
-    summary: 'Oversized dark charcoal denim jorts designed for generous volume and effortless urban layering.',
-    details: [
-      'Dark charcoal washed denim',
-      'Generous oversized baggy leg opening',
-      'Below-the-knee urban length',
-      'Sturdy topstitched seam work',
-    ],
-    audienceNote: 'Enquire on WhatsApp to confirm size options.',
-  },
-  {
-    id: 'customised-jeans',
-    slug: 'customised-jeans',
-    name: 'Customised Jeans',
-    category: 'Jeans',
-    price: 15,
-    priceLabel: '$15.00',
-    isEnquiryOnly: false,
-    featured: false,
-    plateStyle: 'customised_jeans_panel',
-    imageAlt: 'Light-wash customised jeans with spliced contrast leg panels silhouette plate',
-    summary: 'Light-wash denim jeans reworked with contrast spliced outer panels and custom stitched accents.',
-    details: [
-      'Contrast outer-leg panel splice',
-      'Relaxed straight-to-wide fit',
-      'Custom stitched seam reconstruction',
-      'Ideal base for personal expression',
-    ],
-    audienceNote: 'Message on WhatsApp to ask about available customised pairs or personal requests.',
-  },
-  {
-    id: 'customised-jorts',
-    slug: 'customised-jorts',
-    name: 'Customised Jorts',
-    category: 'Jorts',
-    price: 15,
-    priceLabel: '$15.00',
-    isEnquiryOnly: false,
-    featured: false,
-    plateStyle: 'customised_jorts_washed',
-    imageAlt: 'Washed dark charcoal customised denim jorts with raw hem silhouette plate',
-    summary: 'Washed charcoal denim jorts reworked with raw hems, tonal fades, and bespoke stitched finishing.',
-    details: [
-      'Washed charcoal denim base',
-      'Raw-edge finished hem',
-      'Custom seam and pocket styling',
-      'Relaxed mid-to-long jorts cut',
-    ],
-    audienceNote: 'Message on WhatsApp for available sizes and finish details.',
-  },
-  {
-    id: 'jeans',
-    slug: 'jeans',
-    name: 'Jeans',
-    category: 'Jeans',
-    price: 10,
-    priceLabel: '$10.00',
-    isEnquiryOnly: false,
-    featured: false,
-    plateStyle: 'classic_jeans',
-    imageAlt: 'Classic denim jeans garment pattern silhouette plate',
-    summary: 'Accessible everyday denim jeans selected and prepared in Bulawayo for versatile styling.',
-    details: [
-      'Classic full-length denim cut',
-      'Everyday five-pocket construction',
-      'Curated wash selection',
-      'Ready to wear or customise further',
-    ],
-    audienceNote: 'Enquire on WhatsApp for currently available washes and sizes.',
-  },
-  {
-    id: 'denim-jackets-custom',
-    slug: 'denim-jackets',
-    name: 'Denim Jackets',
-    category: 'Jackets',
-    price: null,
-    priceLabel: 'Price on enquiry',
-    isEnquiryOnly: true,
-    featured: false,
-    plateStyle: 'denim_jackets_enquiry',
-    imageAlt: 'Custom denim jacket construction pattern plate',
-    summary: 'Classic, oversized, customised, and patchwork denim jackets made or reworked to enquiry.',
-    details: [
-      'Classic trucker & oversized silhouettes',
-      'Optional patchwork or panel customisation',
-      'Built to order or reworked from denim pieces',
-      'Final price confirmed directly on WhatsApp',
-    ],
-    audienceNote: 'Custom-order category — enquire on WhatsApp for design options and pricing.',
-  },
-  {
-    id: 'denim-shirts-custom',
-    slug: 'denim-shirts',
-    name: 'Denim Shirts',
-    category: 'Shirts',
-    price: null,
-    priceLabel: 'Price on enquiry',
-    isEnquiryOnly: true,
-    featured: false,
-    plateStyle: 'denim_shirts_enquiry',
-    imageAlt: 'Custom denim shirt construction pattern plate',
-    summary: 'Men’s, women’s, oversized, and customised denim shirts prepared to personal enquiry.',
-    details: [
-      'Men’s, women’s, and oversized fits',
-      'Button-up collar and chest pocket detailing',
-      'Contrast stitching or patchwork options',
-      'Final price confirmed directly on WhatsApp',
-    ],
-    audienceNote: 'Custom-order category — enquire on WhatsApp for design options and pricing.',
-  },
-  // Upcoming Cargo Denim Collection — supplied design references only (Coming Soon; price, sizes & production unconfirmed)
+
+  // --- Active Cargo Denim Collection (supplied wide-leg cargo jeans & jorts) ---
+  // Full-length wide-leg cargo jeans matched to WhatsApp "Customised jeans" ($15.00) tier
   {
     id: 'cargo-jeans-black',
     slug: 'wide-leg-cargo-jeans-black',
     name: 'Wide-Leg Cargo Jeans — Black',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jeans'],
     silhouette: 'Wide-Leg Jeans',
     wash: 'Black',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    price: 15,
+    priceLabel: '$15.00',
+    priceBasis: 'Matched to Customised jeans ($15.00)',
+    isEnquiryOnly: false,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0000_183aee04.jpg',
     imageClassName: 'object-contain object-center bg-surface-subtle',
-    imageAlt: 'Reference image of wide-leg black cargo denim jeans showing a structured waistband with metal button and belt loops, small buttoned flap coin pocket, stacked double cargo pockets on the front right thigh, and fine contrast edge stitching',
-    summary: 'Full-length wide-leg black denim design reference featuring stacked double flap cargo pockets, a buttoned coin flap pocket, and crisp contrast topstitching.',
+    imageAlt: 'Wide-leg black cargo denim jeans showing structured waistband, buttoned coin flap pocket, stacked double front cargo pockets, and contrast edge stitching',
+    summary: 'Full-length wide-leg black cargo jeans featuring stacked double flap pockets on the front right leg, a buttoned coin flap pocket, and crisp contrast topstitching.',
     details: [
       'Wide-leg full-length silhouette with straight hem',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -319,26 +184,26 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'Visible contrast double-needle seam and pocket edge stitching',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Enquire on WhatsApp to confirm available waist size and stock.',
   },
   {
     id: 'cargo-jeans-dark-indigo',
     slug: 'wide-leg-cargo-jeans-dark-indigo',
     name: 'Wide-Leg Cargo Jeans — Dark Indigo',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jeans'],
     silhouette: 'Wide-Leg Jeans',
     wash: 'Dark Indigo',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    price: 15,
+    priceLabel: '$15.00',
+    priceBasis: 'Matched to Customised jeans ($15.00)',
+    isEnquiryOnly: false,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0001_b101b9aa.jpg',
     imageClassName: 'object-contain object-center bg-surface-subtle',
-    imageAlt: 'Reference image of wide-leg dark indigo cargo denim jeans showing deep navy-black denim, structured waistband, small buttoned flap coin pocket, stacked double cargo pockets, and contrast edge stitching',
-    summary: 'Deep midnight indigo-black wide-leg denim design reference combining utility double cargo pocket construction with clean vertical outseam stitching.',
+    imageAlt: 'Wide-leg dark indigo washed-black cargo denim jeans showing structured waistband, buttoned coin flap pocket, stacked double front cargo pockets, and contrast edge stitching',
+    summary: 'Deep indigo / washed-black wide-leg cargo jeans pairing utility double cargo pocket construction with clean vertical outseam stitching.',
     details: [
       'Wide-leg full-length silhouette in deep indigo-black wash',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -347,26 +212,26 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'Contrast edge stitching along pocket flaps, seams, and hem',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Enquire on WhatsApp to confirm available waist size and stock.',
   },
   {
     id: 'cargo-jeans-blue-denim',
     slug: 'wide-leg-cargo-jeans-blue-denim',
     name: 'Wide-Leg Cargo Jeans — Blue Denim',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jeans'],
     silhouette: 'Wide-Leg Jeans',
     wash: 'Blue Denim',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    price: 15,
+    priceLabel: '$15.00',
+    priceBasis: 'Matched to Customised jeans ($15.00)',
+    isEnquiryOnly: false,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0002_ec16de66.jpg',
     imageClassName: 'object-contain object-center bg-surface-subtle',
-    imageAlt: 'Reference image of wide-leg blue cargo denim jeans with classic deep blue wash, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and light contrast topstitching',
-    summary: 'Classic blue denim wide-leg cargo design reference featuring high-rise waistband tailoring, double stacked thigh cargo pockets, and light contrast stitching.',
+    imageAlt: 'Wide-leg blue cargo denim jeans with classic deep blue wash, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and light contrast topstitching',
+    summary: 'Classic blue wide-leg cargo jeans cut with high-rise waistband tailoring, stacked double thigh cargo pockets, and light contrast stitching.',
     details: [
       'Wide-leg full-length silhouette in deep blue denim wash',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -375,54 +240,28 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'Light contrast topstitching tracing seams, pockets, and hem',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Enquire on WhatsApp to confirm available waist size and stock.',
   },
-  {
-    id: 'cargo-jeans-washed-charcoal',
-    slug: 'wide-leg-cargo-jeans-washed-charcoal',
-    name: 'Wide-Leg Cargo Jeans — Washed Charcoal',
-    category: 'Cargo Denim',
-    silhouette: 'Wide-Leg Jeans',
-    wash: 'Washed Charcoal',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
-    featured: false,
-    imageUrl: '/assets/aistudio/IMG-20261220-WA0006_6cf1c347.jpg',
-    imageClassName: 'object-contain object-center bg-surface-subtle',
-    imageAlt: 'Reference image of relaxed wide-leg washed charcoal cargo denim jeans showing faded black-grey grain, structured waistband, buttoned flap coin pocket, and stacked double cargo pockets',
-    summary: 'Relaxed wide-leg washed black/charcoal denim design reference with faded tonal grain, double stacked cargo flap pockets, and full-volume drape.',
-    details: [
-      'Generous wide-leg silhouette with relaxed full-length drape',
-      'Washed charcoal / faded black denim surface texture',
-      'Structured waistband with belt loops, zip fly, and metal button',
-      'Small buttoned flap pocket beneath the right waistband',
-      'Stacked double flap cargo pockets on the front right leg',
-      'Subtle tonal-to-light topstitching on seams and flaps',
-    ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
-  },
+
+  // Wide-leg cargo jorts matched to WhatsApp "Baggy jorts" ($15.00) tier
   {
     id: 'cargo-jorts-black',
     slug: 'wide-leg-cargo-jorts-black',
     name: 'Wide-Leg Cargo Jorts — Black',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jorts'],
     silhouette: 'Wide-Leg Jorts',
     wash: 'Black',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    price: 15,
+    priceLabel: '$15.00',
+    priceBasis: 'Matched to Baggy jorts ($15.00)',
+    isEnquiryOnly: false,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0003_80467851.jpg',
     imageClassName: 'object-contain object-center p-3 bg-canvas',
-    imageAlt: 'Reference image of wide-leg black cargo denim jorts showing flared knee-length cut, structured waistband, small buttoned flap coin pocket, stacked double cargo pockets, and crisp white-grey edge stitching',
-    summary: 'Wide-leg black cargo jorts design reference carrying the signature stacked double flap pockets, coin flap pocket, and crisp contrast seam stitching.',
+    imageAlt: 'Wide-leg black cargo denim jorts showing flared knee-length cut, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and crisp contrast edge stitching',
+    summary: 'Wide-leg black cargo jorts carrying the signature stacked double front cargo pockets, coin flap pocket, and crisp contrast seam stitching.',
     details: [
       'Wide flared knee-length jorts silhouette',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -431,26 +270,26 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'High-definition contrast stitching along pockets, outseam, and hem',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Enquire on WhatsApp to confirm available waist size and stock.',
   },
   {
     id: 'cargo-jorts-dark-indigo',
     slug: 'wide-leg-cargo-jorts-dark-indigo',
     name: 'Wide-Leg Cargo Jorts — Dark Indigo',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jorts'],
     silhouette: 'Wide-Leg Jorts',
     wash: 'Dark Indigo',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    price: 15,
+    priceLabel: '$15.00',
+    priceBasis: 'Matched to Baggy jorts ($15.00)',
+    isEnquiryOnly: false,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0004_9bc7044c.jpg',
     imageClassName: 'object-contain object-center p-3 bg-canvas',
-    imageAlt: 'Reference image of wide-leg dark indigo cargo denim jorts showing deep navy-black wash, flared proportions, waistband with rivets, buttoned flap coin pocket, and stacked double cargo pockets',
-    summary: 'Deep indigo-black wide-leg cargo jorts design reference proportioned with generous leg width, stacked double cargo pockets, and fine edge stitching.',
+    imageAlt: 'Wide-leg dark indigo washed-black cargo denim jorts showing flared proportions, waistband with rivets, buttoned coin flap pocket, and stacked double cargo pockets',
+    summary: 'Deep indigo / washed-black wide-leg cargo jorts proportioned with generous leg width, stacked double cargo pockets, and fine edge stitching.',
     details: [
       'Wide flared knee-length jorts silhouette in deep indigo-black wash',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -459,26 +298,26 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'Fine light-edge topstitching across seams and hem',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Enquire on WhatsApp to confirm available waist size and stock.',
   },
   {
     id: 'cargo-jorts-blue-denim',
     slug: 'wide-leg-cargo-jorts-blue-denim',
     name: 'Wide-Leg Cargo Jorts — Blue Denim',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jorts'],
     silhouette: 'Wide-Leg Jorts',
     wash: 'Blue Denim',
-    price: null,
-    priceLabel: 'Coming Soon',
-    isEnquiryOnly: true,
-    isComingSoon: true,
-    statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    price: 15,
+    priceLabel: '$15.00',
+    priceBasis: 'Matched to Baggy jorts ($15.00)',
+    isEnquiryOnly: false,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0005_8a7fdf3b.jpg',
     imageClassName: 'object-contain object-center p-3 bg-canvas',
-    imageAlt: 'Reference image of wide-leg blue cargo denim jorts with classic blue wash, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and visible contrast stitching',
-    summary: 'Classic blue denim wide-leg cargo jorts design reference featuring crisp contrast topstitching, stacked double thigh pockets, and balanced flared proportions.',
+    imageAlt: 'Wide-leg blue cargo denim jorts with classic blue wash, structured waistband, buttoned coin flap pocket, stacked double cargo pockets, and visible contrast stitching',
+    summary: 'Classic blue wide-leg cargo jorts featuring crisp contrast topstitching, stacked double thigh pockets, and balanced flared proportions.',
     details: [
       'Wide flared knee-length jorts silhouette in classic blue denim',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -487,13 +326,45 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'Visible contrast stitching highlighting flaps, outseam, and hem',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Enquire on WhatsApp to confirm available waist size and stock.',
+  },
+
+  // --- Separate Coming Soon Section (strictly 2 items, not available for purchase) ---
+  {
+    id: 'cargo-jeans-washed-charcoal',
+    slug: 'wide-leg-cargo-jeans-washed-charcoal',
+    name: 'Wide-Leg Cargo Jeans — Washed Charcoal',
+    category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jeans'],
+    silhouette: 'Wide-Leg Jeans',
+    wash: 'Washed Charcoal',
+    price: null,
+    priceLabel: 'Coming Soon',
+    isEnquiryOnly: true,
+    isComingSoon: true,
+    statusLabel: 'Coming Soon',
+    preserveFullFrame: true,
+    featured: false,
+    imageUrl: '/assets/aistudio/IMG-20261220-WA0006_6cf1c347.jpg',
+    imageClassName: 'object-contain object-center bg-surface-subtle',
+    imageAlt: 'Upcoming wide-leg washed charcoal cargo denim jeans showing faded black-grey denim grain, structured waistband, buttoned flap coin pocket, and stacked double cargo pockets',
+    summary: 'Upcoming wide-leg washed charcoal denim release with faded black-grey grain, stacked double cargo flap pockets, and relaxed full-volume drape.',
+    details: [
+      'Generous wide-leg silhouette with relaxed full-length drape',
+      'Washed charcoal / faded black denim surface texture',
+      'Structured waistband with belt loops, zip fly, and metal button',
+      'Small buttoned flap pocket beneath the right waistband',
+      'Stacked double flap cargo pockets on the front right leg',
+      'Subtle tonal-to-light topstitching on seams and flaps',
+    ],
+    audienceNote: 'Coming soon — not currently available for purchase. Message on WhatsApp for release updates.',
   },
   {
     id: 'cargo-jorts-washed-charcoal',
     slug: 'wide-leg-cargo-jorts-washed-charcoal',
     name: 'Wide-Leg Cargo Jorts — Washed Charcoal',
     category: 'Cargo Denim',
+    categories: ['Cargo Denim', 'Jorts'],
     silhouette: 'Wide-Leg Jorts',
     wash: 'Washed Charcoal',
     price: null,
@@ -501,12 +372,12 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     isEnquiryOnly: true,
     isComingSoon: true,
     statusLabel: 'Coming Soon',
-    isReferenceImage: true,
+    preserveFullFrame: true,
     featured: false,
     imageUrl: '/assets/aistudio/IMG-20261220-WA0007_46fd6788.jpg',
     imageClassName: 'object-contain object-center p-3 bg-canvas',
-    imageAlt: 'Reference image of wide-leg washed charcoal cargo denim jorts showing faded black-grey grain, structured waistband, buttoned coin flap pocket, and stacked double cargo pockets',
-    summary: 'Washed charcoal/faded black wide-leg cargo jorts design reference with textured denim grain, double stacked cargo flap pockets, and clean stitched hems.',
+    imageAlt: 'Upcoming wide-leg washed charcoal cargo denim jorts showing faded black-grey grain, structured waistband, buttoned coin flap pocket, and stacked double cargo pockets',
+    summary: 'Upcoming wide-leg washed charcoal cargo jorts featuring textured black-grey wash, double stacked cargo flap pockets, and clean stitched hems.',
     details: [
       'Wide flared knee-length jorts silhouette in washed charcoal denim',
       'Structured waistband with belt loops, zip fly, and metal button',
@@ -515,7 +386,7 @@ export const CATALOGUE_PRODUCTS: Product[] = [
       'Curved front left scoop pocket with metal rivets',
       'Reinforced double-needle stitching across seams and hem',
     ],
-    audienceNote: 'Design reference preview only — currently unavailable. Production status, sizes, and pricing have not yet been confirmed.',
+    audienceNote: 'Coming soon — not currently available for purchase. Message on WhatsApp for release updates.',
   },
 ];
 
@@ -525,6 +396,4 @@ export const CATEGORY_FILTERS: Array<'All' | ProductCategory> = [
   'Jorts',
   'Cargo Denim',
   'Sets',
-  'Jackets',
-  'Shirts',
 ];

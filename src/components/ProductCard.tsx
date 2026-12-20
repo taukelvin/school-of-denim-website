@@ -44,13 +44,13 @@ export function ProductCard({
               {product.isComingSoon ? (
                 <>
                   <span className="mx-1.5 text-seafoam-ink" aria-hidden="true">·</span>
-                  <span>Reference</span>
+                  <span>Upcoming</span>
                 </>
               ) : (
-                product.isEnquiryOnly && (
+                product.wash && (
                   <>
                     <span className="mx-1.5 text-seafoam-ink" aria-hidden="true">·</span>
-                    <span>Custom order</span>
+                    <span>{product.wash}</span>
                   </>
                 )
               )}
@@ -69,8 +69,6 @@ export function ProductCard({
           <p className="font-mono text-[14px] sm:text-[15px] tabular-nums text-soft-black shrink-0 pt-0.5">
             {product.isComingSoon ? (
               <span className="font-sans text-xs font-medium text-ink-muted">Unavailable</span>
-            ) : product.isEnquiryOnly ? (
-              <span className="font-sans text-xs font-medium text-seafoam-ink">Enquiry</span>
             ) : (
               product.priceLabel
             )}
