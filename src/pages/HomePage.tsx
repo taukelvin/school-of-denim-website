@@ -8,6 +8,7 @@ import {
   type ProductVariant,
 } from '../data/catalogue';
 import { ProductCard } from '../components/ProductCard';
+import { LookbookVideoSection } from '../components/LookbookVideoSection';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { APP_ROUTES } from '../components/Navbar';
 
@@ -86,7 +87,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 2. Featured Collection Grid */}
+      {/* 2. Featured Lookbook Video Section */}
+      <LookbookVideoSection />
+
+      {/* 3. Featured Collection Grid */}
       <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-22 bg-canvas">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-hairline">
           <div>
