@@ -144,44 +144,51 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 3. Craft, Custom Denim & Founder Story Split */}
+      {/* 4. Craft, Custom Denim & Founder Story Split */}
       <section className="w-full bg-surface-subtle border-y border-hairline">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 items-stretch">
-          <div className="relative min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] overflow-hidden bg-surface-subtle">
-            <img
-              src={EDITORIAL_IMAGES.atelier}
-              alt="Young designer hands guiding raw indigo denim under a sewing machine needle alongside shears and brass rivets on a workshop table"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-[22%_85%] scale-[1.14] origin-bottom-left"
-            />
-          </div>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-18 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-5 flex justify-center lg:justify-start">
+              <div className="relative w-full max-w-[480px] aspect-[3/4] overflow-hidden bg-surface-subtle border border-hairline">
+                <img
+                  src="/assets/aistudio/IMG-20261223-WA0007_a1cd7391.jpg"
+                  alt="Andile Khumalo standing front-facing wearing the blue denim two-piece outfit with short-sleeve boxy shirt and wide-leg trousers"
+                  width={1920}
+                  height={2560}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
 
-          <div className="flex flex-col justify-center px-6 sm:px-10 lg:px-16 py-14 sm:py-18 lg:py-20">
-            <p className="text-xs font-medium text-seafoam-ink mb-3">Our story &amp; craft</p>
-            <h2 className="font-display text-3xl sm:text-5xl font-semibold leading-[1.03] tracking-[0.02em] text-soft-black [text-wrap:balance]">
-              From thrifted denim in April 2024 to original tailoring.
-            </h2>
-            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-ink-body max-w-lg">
-              School of Denim started when founder {BRAND_INFO.founder} began thrifting and reselling jeans in Bulawayo. Passion grew into customising pieces, and in October 2025 a sewing machine opened the door to constructing denim clothing from the ground up.
-            </p>
-            <p className="mt-4 text-sm leading-relaxed text-ink-muted max-w-lg">
-              Today every garment reflects creativity, craftsmanship, faith, and commitment — built for anyone who wants clothing with character.
-            </p>
+            <div className="lg:col-span-7 flex flex-col justify-center">
+              <p className="text-xs font-medium text-seafoam-ink mb-3">Our story &amp; craft</p>
+              <h2 className="font-display text-3xl sm:text-5xl font-semibold leading-[1.03] tracking-[0.02em] text-soft-black [text-wrap:balance]">
+                From thrifted denim in April 2024 to original tailoring.
+              </h2>
+              <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-ink-body max-w-lg">
+                School of Denim started when founder {BRAND_INFO.founder} began thrifting and reselling jeans in Bulawayo. Passion grew into customising pieces, and in October 2025 a sewing machine opened the door to constructing denim clothing from the ground up.
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-muted max-w-lg">
+                Today every garment reflects creativity, craftsmanship, faith, and commitment — built for anyone who wants clothing with character.
+              </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                to={APP_ROUTES.story}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors whitespace-nowrap"
-              >
-                <span>Read Our Story</span>
-              </Link>
-              <Link
-                to={APP_ROUTES.custom}
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-medium text-soft-black bg-canvas hover:bg-seafoam-tint border border-soft-black/25 rounded-sm transition-colors whitespace-nowrap"
-              >
-                <span>Enquire About Custom Work</span>
-              </Link>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link
+                  to={APP_ROUTES.story}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors whitespace-nowrap"
+                >
+                  <span>Read Our Story</span>
+                </Link>
+                <Link
+                  to={APP_ROUTES.custom}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-6 text-sm font-medium text-soft-black bg-canvas hover:bg-seafoam-tint border border-soft-black/25 rounded-sm transition-colors whitespace-nowrap"
+                >
+                  <span>Enquire About Custom Work</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

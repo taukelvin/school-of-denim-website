@@ -20,8 +20,7 @@ export const BRAND_INFO = {
 
 export const CART_STORAGE_KEY = 'school_of_denim_bag_v1';
 
-/** Verified hero & atelier photographs generated for School of Denim */
+/** Homepage editorial hero image reference */
 export const EDITORIAL_IMAGES = {
   hero: '/src/assets/images/hero_editorial_denim_1797614524418.jpg',
-  atelier: '/src/assets/images/atelier_young_tailor_craft_1797615271339.jpg',
 } as const;

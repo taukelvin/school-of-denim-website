@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { BRAND_INFO, EDITORIAL_IMAGES } from '../config/brand';
+import { BRAND_INFO } from '../config/brand';
 import { buildCustomEnquiryMessage } from '../utils/whatsapp';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 
@@ -55,28 +55,18 @@ export function CustomPage({ onSendWhatsApp }: CustomPageProps) {
     <div className="flex flex-col">
       {/* Header banner */}
       <section className="relative w-full overflow-hidden border-b border-hairline bg-surface-subtle">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-7 px-4 sm:px-6 lg:px-10 py-14 sm:py-20 flex flex-col justify-center">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-18 lg:py-20">
+          <div className="max-w-3xl">
             <p className="text-xs font-medium text-seafoam-ink mb-3">Custom denim &amp; reconstruction</p>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[0.98] tracking-[0.02em] text-soft-black [text-wrap:balance]">
               Tailored around your idea.
             </h1>
-            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-ink-body max-w-xl">
+            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-ink-body max-w-2xl">
               {BRAND_INFO.name} specialises in customised denim clothing, patchwork construction, and reworked garments created individually by {BRAND_INFO.founder} in {BRAND_INFO.location}.
             </p>
-            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-ink-muted max-w-xl">
+            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-ink-muted max-w-2xl">
               Every custom project is quoted and scheduled directly through WhatsApp once your garment choice, fabric, and design details are discussed.
             </p>
-          </div>
-
-          <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[360px] bg-surface-subtle overflow-hidden">
-            <img
-              src={EDITORIAL_IMAGES.atelier}
-              alt="Tailor hands stitching heavy denim on a sewing machine inside the workshop"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-[22%_85%] scale-[1.14] origin-bottom-left"
-            />
           </div>
         </div>
       </section>
