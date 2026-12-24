@@ -3,6 +3,7 @@ import { Mail, Phone } from 'lucide-react';
 import { BRAND_INFO } from '../config/brand';
 import { buildContactMessage } from '../utils/whatsapp';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
+import { InstagramIcon } from '../components/InstagramIcon';
 
 interface ContactPageProps {
   onSendWhatsApp: (message: string) => void;
@@ -73,6 +74,19 @@ export function ContactPage({ onSendWhatsApp }: ContactPageProps) {
               </a>
             </div>
             <div>
+              <p className="text-xs text-ink-muted mb-1">Instagram</p>
+              <a
+                href={BRAND_INFO.officialInstagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow School of Denim on Instagram (opens in a new tab)"
+                className="inline-flex items-center gap-2 text-soft-black hover:text-seafoam-ink transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4 text-seafoam-ink shrink-0" />
+                <span>{BRAND_INFO.officialInstagramHandle}</span>
+              </a>
+            </div>
+            <div>
               <p className="text-xs text-ink-muted mb-1">Location</p>
               <p className="text-soft-black font-medium">{BRAND_INFO.location}</p>
             </div>
@@ -105,6 +119,16 @@ export function ContactPage({ onSendWhatsApp }: ContactPageProps) {
             >
               <Mail className="w-4 h-4 text-seafoam-ink" aria-hidden="true" />
               <span>Send Email</span>
+            </a>
+            <a
+              href={BRAND_INFO.officialInstagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow School of Denim on Instagram (opens in a new tab)"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 text-sm font-medium text-soft-black bg-canvas hover:bg-seafoam-tint border border-hairline rounded-sm transition-colors whitespace-nowrap"
+            >
+              <InstagramIcon className="w-4 h-4 text-seafoam-ink" />
+              <span>Instagram</span>
             </a>
           </div>
         </div>

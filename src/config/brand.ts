@@ -14,6 +14,8 @@ export const BRAND_INFO = {
   officialWhatsAppBaseUrl: 'https://wa.me/263789093123',
   officialEmail: 'schoolofdenimbyo@gmail.com',
   officialEmailHref: 'mailto:schoolofdenimbyo@gmail.com',
+  officialInstagramHandle: '@school.of.denim',
+  officialInstagramUrl: 'https://www.instagram.com/school.of.denim/',
   defaultWhatsAppMessage:
     'Hello Andile, I found School of Denim through your website. I would like to enquire about your denim products.',
 } as const;

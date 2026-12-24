@@ -3,6 +3,7 @@ import { Mail, Phone } from 'lucide-react';
 import { BRAND_INFO } from '../config/brand';
 import { APP_ROUTES, type PagePath } from './Navbar';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { InstagramIcon } from './InstagramIcon';
 
 interface FooterProps {
   onGeneralWhatsApp: () => void;
@@ -77,6 +78,16 @@ export function Footer({ onGeneralWhatsApp }: FooterProps) {
                 <Phone className="w-3.5 h-3.5 text-seafoam" aria-hidden="true" />
                 <span>Call</span>
               </a>
+              <a
+                href={BRAND_INFO.officialInstagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow School of Denim on Instagram (opens in a new tab)"
+                className="inline-flex items-center gap-2 h-10 px-4 text-xs font-medium text-canvas bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.18] rounded-sm transition-colors whitespace-nowrap"
+              >
+                <InstagramIcon className="w-3.5 h-3.5 text-seafoam" />
+                <span>Instagram</span>
+              </a>
             </div>
           </div>
 
@@ -125,6 +136,18 @@ export function Footer({ onGeneralWhatsApp }: FooterProps) {
                   className="text-canvas hover:text-seafoam transition-colors break-all"
                 >
                   {BRAND_INFO.officialEmail}
+                </a>
+              </p>
+              <p className="flex items-center gap-2.5">
+                <InstagramIcon className="w-4 h-4 text-seafoam shrink-0" />
+                <a
+                  href={BRAND_INFO.officialInstagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="School of Denim on Instagram (opens in a new tab)"
+                  className="text-canvas hover:text-seafoam transition-colors"
+                >
+                  {BRAND_INFO.officialInstagramHandle}
                 </a>
               </p>
               <p className="pt-1">{BRAND_INFO.location}</p>
