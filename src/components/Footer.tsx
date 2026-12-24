@@ -18,17 +18,46 @@ const FOOTER_LINKS: Array<[PagePath, string]> = [
 
 export function Footer({ onGeneralWhatsApp }: FooterProps) {
   return (
-    <footer className="bg-soft-black text-canvas border-t-2 border-seafoam mt-auto">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
+    <footer className="mt-auto border-t-2 border-seafoam">
+      {/* Combined Brand Identity Bar on white neutral so both original black artworks display unaltered */}
+      <div className="bg-canvas text-soft-black border-b border-hairline">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <Link
+            to={APP_ROUTES.home}
+            aria-label="School of Denim — Home"
+            className="inline-flex items-center gap-3 sm:gap-4 w-fit focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-seafoam-ink"
+          >
+            <img
+              src="/school-of-denim-favicon-1024.png"
+              alt="School of Denim icon"
+              width={48}
+              height={48}
+              loading="lazy"
+              className="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0"
+            />
+            <img
+              src="/school-of-denim-wordmark-transparent.png"
+              alt="School of Denim"
+              width={2826}
+              height={403}
+              loading="lazy"
+              className="h-7 sm:h-9 w-auto max-w-[215px] sm:max-w-none object-contain shrink-0"
+            />
+          </Link>
+          <p className="text-xs sm:text-sm text-ink-muted">
+            {BRAND_INFO.location}
+            <span className="mx-2 text-seafoam" aria-hidden="true">·</span>
+            Est. {BRAND_INFO.startedDate}
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-soft-black text-canvas">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.12]">
           {/* Brand column */}
           <div className="md:col-span-5 space-y-4">
-            <Link
-              to={APP_ROUTES.home}
-              className="inline-block font-display text-3xl font-semibold tracking-[0.06em] text-canvas"
-            >
-              {BRAND_INFO.name}
-            </Link>
+            <h3 className="text-xs font-semibold tracking-[0.06em] text-seafoam">{BRAND_INFO.name}</h3>
             <p className="text-sm leading-relaxed text-canvas/80 max-w-sm">
               Independent denim fashion label creating distinctive jeans, jorts, patchwork garments, matching sets, and custom reconstruction in {BRAND_INFO.location}.
             </p>
@@ -112,6 +141,7 @@ export function Footer({ onGeneralWhatsApp }: FooterProps) {
             <span>Founder: {BRAND_INFO.founder}</span>
           </p>
         </div>
+      </div>
       </div>
     </footer>
   );

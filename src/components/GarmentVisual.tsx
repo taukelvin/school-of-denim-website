@@ -1,6 +1,11 @@
-import { memo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Product, ProductVariant } from '../data/catalogue';
+import {
+  buildGallerySlides,
+  type GallerySlide,
+  type Product,
+  type ProductVariant,
+} from '../data/catalogue';
 
 interface GarmentVisualProps {
   product: Product;
@@ -64,8 +69,11 @@ export const GarmentVisual = memo(function GarmentVisual({
 interface ProductGalleryProps {
   product: Product;
   variants: ProductVariant[];
+  slides?: GallerySlide[];
   activeIndex: number;
   onSelectIndex: (index: number) => void;
+  /** Optional handler invoked strictly on deliberate tap/click (suppressed after swiping/scrolling). */
+  onImageClick?: () => void;
   priority?: boolean;
   /** Compact mode slightly tightens controls for product cards; full mode enlarges controls for modal. */
   size?: 'card' | 'modal';
@@ -74,38 +82,49 @@ interface ProductGalleryProps {
 const AXIS_LOCK_THRESHOLD_PX = 8;
 const SWIPE_CHANGE_THRESHOLD_PX = 40;
 const HORIZONTAL_DOMINANCE_RATIO = 1.25;
+const CLICK_SUPPRESS_AFTER_DRAG_MS = 400;
 
 /**
- * Lightweight, non-blocking swipe carousel for colour variations:
+ * Lightweight, non-blocking swipe carousel for colour variations and per-colour gallery photos:
  * - Uses `touch-action: pan-y` so vertical page scrolling on Android & iOS ALWAYS runs natively
  *   with zero JavaScript `preventDefault()` and zero nested scroll container capture.
  * - Detects gesture axis (horizontal vs vertical) and updates track transform directly on the
  *   DOM node during drag to avoid React re-renders and freezing during rapid swipes.
- * - Never opens product details on tap or swipe; strictly changes the displayed colour.
- * - Lazy-mounts off-screen variant images so large colour sets are not fetched all at once.
+ * - Suppresses click events after any drag/swipe so swiping never accidentally opens details;
+ *   only deliberate taps/clicks invoke `onImageClick`.
+ * - Lazy-mounts off-screen images so galleries are not fetched all at once.
  */
 export const ProductGallery = memo(function ProductGallery({
   product,
   variants,
+  slides: providedSlides,
   activeIndex,
   onSelectIndex,
+  onImageClick,
   priority = false,
   size = 'card',
 }: ProductGalleryProps) {
+  const slides = useMemo(
+    () => providedSlides ?? buildGallerySlides(variants),
+    [providedSlides, variants],
+  );
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const lastDragEndRef = useRef(0);
   const gestureRef = useRef<{
     startX: number;
     startY: number;
     lastDx: number;
+    didDrag: boolean;
     axis: 'idle' | 'pending' | 'horizontal' | 'vertical';
-  }>({ startX: 0, startY: 0, lastDx: 0, axis: 'idle' });
+  }>({ startX: 0, startY: 0, lastDx: 0, didDrag: false, axis: 'idle' });
 
   // Track which slide indices have been visited/preloaded so images load lazily on demand
   const [loadedSlides, setLoadedSlides] = useState<Set<number>>(() => new Set([0]));
 
-  const count = variants.length;
+  const count = slides.length;
   const safeIndex = Math.max(0, Math.min(count - 1, activeIndex));
-  const currentVariant = variants[safeIndex];
+  const currentSlide = slides[safeIndex];
+  const currentVariant = currentSlide.variant;
   const isFullFrame = Boolean(product.preserveFullFrame);
   const fitClass = isFullFrame ? 'object-contain' : 'object-cover';
 
@@ -143,6 +162,7 @@ export const ProductGallery = memo(function ProductGallery({
       startX: touch.clientX,
       startY: touch.clientY,
       lastDx: 0,
+      didDrag: false,
       axis: 'pending',
     };
     markSlideReady(safeIndex);
@@ -157,6 +177,10 @@ export const ProductGallery = memo(function ProductGallery({
     const dy = touch.clientY - g.startY;
     const absDx = Math.abs(dx);
     const absDy = Math.abs(dy);
+
+    if (absDx > 6 || absDy > 6) {
+      g.didDrag = true;
+    }
 
     if (g.axis === 'pending') {
       if (absDx < AXIS_LOCK_THRESHOLD_PX && absDy < AXIS_LOCK_THRESHOLD_PX) {
@@ -181,6 +205,9 @@ export const ProductGallery = memo(function ProductGallery({
 
   const finishTouch = () => {
     const g = gestureRef.current;
+    if (g.didDrag || g.axis === 'horizontal' || g.axis === 'vertical') {
+      lastDragEndRef.current = Date.now();
+    }
     if (g.axis === 'horizontal') {
       const dx = g.lastDx;
       if (dx <= -SWIPE_CHANGE_THRESHOLD_PX && safeIndex < count - 1) {
@@ -205,7 +232,14 @@ export const ProductGallery = memo(function ProductGallery({
         applyTrackTransform(0, true);
       }
     }
-    gestureRef.current = { startX: 0, startY: 0, lastDx: 0, axis: 'idle' };
+    gestureRef.current = { startX: 0, startY: 0, lastDx: 0, didDrag: false, axis: 'idle' };
+  };
+
+  const handleTrackClick = () => {
+    if (!onImageClick) return;
+    if (gestureRef.current.didDrag) return;
+    if (Date.now() - lastDragEndRef.current < CLICK_SUPPRESS_AFTER_DRAG_MS) return;
+    onImageClick();
   };
 
   const arrowSize = size === 'modal' ? 'w-10 h-10' : 'w-8 h-8';
@@ -222,28 +256,44 @@ export const ProductGallery = memo(function ProductGallery({
       onTouchEnd={finishTouch}
       onTouchCancel={finishTouch}
     >
-      {/* GPU-accelerated transform slide track (zero scroll trapping) */}
+      {/* GPU-accelerated transform slide track (zero scroll trapping; deliberate tap/click opens details) */}
       <div
         ref={trackRef}
-        className="flex w-full h-full transition-transform duration-300 ease-out will-change-transform"
+        onClick={handleTrackClick}
+        onKeyDown={
+          onImageClick
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onImageClick();
+                }
+              }
+            : undefined
+        }
+        role={onImageClick ? 'button' : undefined}
+        tabIndex={onImageClick ? 0 : undefined}
+        aria-label={onImageClick ? `View details for ${product.name} in ${currentVariant.colorName}` : undefined}
+        className={`flex w-full h-full transition-transform duration-300 ease-out will-change-transform ${
+          onImageClick ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-seafoam-ink' : ''
+        }`}
         style={{ transform: `translate3d(-${safeIndex * 100}%, 0, 0)` }}
       >
-        {variants.map((variant, idx) => {
-          const slideCls = variant.imageClassName ?? product.imageClassName ?? 'object-center';
+        {slides.map((slide, idx) => {
+          const slideCls = slide.imageClassName ?? product.imageClassName ?? 'object-center';
           const slideBg =
             isFullFrame && slideCls.includes('bg-canvas') ? 'bg-canvas' : 'bg-surface-subtle';
           const shouldRenderImg = idx === safeIndex || loadedSlides.has(idx);
 
           return (
             <div
-              key={variant.id}
+              key={slide.key}
               className={`w-full h-full shrink-0 overflow-hidden ${slideBg}`}
               aria-hidden={idx !== safeIndex}
             >
               {shouldRenderImg ? (
                 <img
-                  src={variant.imageUrl}
-                  alt={variant.imageAlt}
+                  src={slide.imageUrl}
+                  alt={slide.imageAlt}
                   loading={priority && idx === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   draggable={false}
@@ -258,7 +308,7 @@ export const ProductGallery = memo(function ProductGallery({
         })}
       </div>
 
-      {/* Subtle active colour tag */}
+      {/* Subtle active colour (+ photo index when a colour has supporting views) */}
       <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 bg-canvas/92 border border-hairline text-[11px] font-medium text-soft-black">
         <span
           className="w-2.5 h-2.5 rounded-full border border-soft-black/20 shrink-0"
@@ -266,6 +316,11 @@ export const ProductGallery = memo(function ProductGallery({
           aria-hidden="true"
         />
         <span>{currentVariant.colorName}</span>
+        {currentSlide.totalForVariant > 1 && (
+          <span className="font-mono text-[10px] text-ink-muted tabular-nums">
+            {currentSlide.photoIndex + 1}/{currentSlide.totalForVariant}
+          </span>
+        )}
       </div>
 
       {/* Desktop prev/next navigation arrows (always visible on md+ screens) */}
@@ -275,7 +330,7 @@ export const ProductGallery = memo(function ProductGallery({
           e.stopPropagation();
           selectSlide(safeIndex - 1);
         }}
-        aria-label={`Previous ${product.name} colour`}
+        aria-label={`Previous ${product.name} photo`}
         className={`hidden md:inline-flex items-center justify-center ${arrowSize} rounded-full bg-canvas/95 hover:bg-seafoam text-soft-black border border-hairline shadow-sm absolute left-2.5 top-1/2 -translate-y-1/2 z-10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-seafoam-ink`}
       >
         <ChevronLeft className={arrowIcon} aria-hidden="true" />
@@ -287,7 +342,7 @@ export const ProductGallery = memo(function ProductGallery({
           e.stopPropagation();
           selectSlide(safeIndex + 1);
         }}
-        aria-label={`Next ${product.name} colour`}
+        aria-label={`Next ${product.name} photo`}
         className={`hidden md:inline-flex items-center justify-center ${arrowSize} rounded-full bg-canvas/95 hover:bg-seafoam text-soft-black border border-hairline shadow-sm absolute right-2.5 top-1/2 -translate-y-1/2 z-10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-seafoam-ink`}
       >
         <ChevronRight className={arrowIcon} aria-hidden="true" />
@@ -296,19 +351,23 @@ export const ProductGallery = memo(function ProductGallery({
       {/* Slide position dots */}
       <div
         className="absolute bottom-2.5 inset-x-0 z-10 flex items-center justify-center gap-1.5"
-        aria-label="Colour slide indicators"
+        aria-label="Gallery slide indicators"
       >
-        {variants.map((variant, idx) => {
+        {slides.map((slide, idx) => {
           const isActive = idx === safeIndex;
+          const label =
+            slide.totalForVariant > 1
+              ? `Show ${slide.variant.colorName} photo ${slide.photoIndex + 1}`
+              : `Show ${slide.variant.colorName}`;
           return (
             <button
-              key={variant.id}
+              key={slide.key}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 selectSlide(idx);
               }}
-              aria-label={`Show ${variant.colorName}`}
+              aria-label={label}
               aria-current={isActive ? 'true' : undefined}
               className={`h-1.5 rounded-full transition-all cursor-pointer border border-soft-black/15 ${
                 isActive ? 'w-5 bg-seafoam border-seafoam-ink/30' : 'w-1.5 bg-canvas/85 hover:bg-canvas'

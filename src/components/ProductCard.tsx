@@ -1,6 +1,6 @@
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { Product, ProductVariant } from '../data/catalogue';
+import { buildGallerySlides, type Product, type ProductVariant } from '../data/catalogue';
 import { GarmentVisual, ProductGallery } from './GarmentVisual';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -21,24 +21,40 @@ export const ProductCard = memo(function ProductCard({
 }: ProductCardProps) {
   const variants = product.variants ?? [];
   const hasVariants = variants.length > 1;
-  const [variantIndex, setVariantIndex] = useState(0);
-  const selectedVariant = hasVariants ? variants[variantIndex] : variants[0];
+  const slides = useMemo(() => buildGallerySlides(variants), [variants]);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const safeSlideIndex = slides.length > 0 ? Math.min(slideIndex, slides.length - 1) : 0;
+  const selectedVariant = slides[safeSlideIndex]?.variant ?? variants[0];
+
+  const handleSelectVariant = (variantId: string) => {
+    const firstSlideIdx = slides.findIndex((slide) => slide.variant.id === variantId);
+    if (firstSlideIdx >= 0) setSlideIndex(firstSlideIdx);
+  };
 
   return (
     <article className="flex flex-col bg-canvas border border-hairline hover:border-seafoam transition-colors duration-200">
-      {/* Uniform 3:4 portrait visual — strictly non-navigating so swiping/scrolling never opens details */}
+      {/* Uniform 3:4 portrait visual — deliberate click/tap opens details; swiping/scrolling never does */}
       <div className="relative w-full aspect-[3/4] overflow-hidden bg-surface-subtle">
-        {hasVariants ? (
+        {slides.length > 1 ? (
           <ProductGallery
             product={product}
             variants={variants}
-            activeIndex={variantIndex}
-            onSelectIndex={setVariantIndex}
+            slides={slides}
+            activeIndex={safeSlideIndex}
+            onSelectIndex={setSlideIndex}
+            onImageClick={() => onView(product, selectedVariant)}
             priority={priority}
             size="card"
           />
         ) : (
-          <GarmentVisual product={product} variant={selectedVariant} priority={priority} />
+          <button
+            type="button"
+            onClick={() => onView(product, selectedVariant)}
+            aria-label={`View details for ${product.name}`}
+            className="block w-full h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-seafoam-ink"
+          >
+            <GarmentVisual product={product} variant={selectedVariant} priority={priority} />
+          </button>
         )}
       </div>
 
@@ -79,8 +95,8 @@ export const ProductCard = memo(function ProductCard({
               role="radiogroup"
               aria-label={`Select ${product.name} colour`}
             >
-              {variants.map((variant, idx) => {
-                const isSelected = idx === variantIndex;
+              {variants.map((variant) => {
+                const isSelected = variant.id === selectedVariant.id;
                 return (
                   <button
                     key={variant.id}
@@ -89,7 +105,7 @@ export const ProductCard = memo(function ProductCard({
                     aria-checked={isSelected}
                     aria-label={variant.colorName}
                     title={variant.colorName}
-                    onClick={() => setVariantIndex(idx)}
+                    onClick={() => handleSelectVariant(variant.id)}
                     className={`w-6 h-6 rounded-full p-0.5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seafoam-ink ${
                       isSelected
                         ? 'ring-2 ring-seafoam-ink ring-offset-1 ring-offset-canvas'

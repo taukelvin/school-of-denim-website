@@ -243,12 +243,12 @@ export function ShopPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-4xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
           {filteredProducts.map((product, index) => (
             <ProductCard
               key={product.id}
               product={product}
-              priority={index < 2}
+              priority={index < 4}
               onView={onViewProduct}
               onAddToBag={onAddToBag}
               onWhatsApp={onWhatsAppProduct}

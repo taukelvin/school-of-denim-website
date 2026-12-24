@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import type { Product, ProductVariant } from '../data/catalogue';
+import { buildGallerySlides, type Product, type ProductVariant } from '../data/catalogue';
 import { formatUsd } from '../utils/whatsapp';
 import { GarmentVisual, ProductGallery } from './GarmentVisual';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -21,19 +21,22 @@ export function ProductModal({
   onWhatsApp,
 }: ProductModalProps) {
   const [quantity, setQuantity] = useState(1);
-  const [variantIndex, setVariantIndex] = useState(0);
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  const variants = product?.variants ?? [];
+  const slides = useMemo(() => buildGallerySlides(variants), [product?.id]);
 
   useEffect(() => {
     setQuantity(1);
-    if (!product?.variants?.length) {
-      setVariantIndex(0);
+    if (!slides.length) {
+      setSlideIndex(0);
       return;
     }
     const idx = initialVariant
-      ? product.variants.findIndex((v) => v.id === initialVariant.id)
+      ? slides.findIndex((s) => s.variant.id === initialVariant.id)
       : 0;
-    setVariantIndex(idx >= 0 ? idx : 0);
-  }, [product?.id, initialVariant?.id]);
+    setSlideIndex(idx >= 0 ? idx : 0);
+  }, [product?.id, initialVariant?.id, slides]);
 
   useEffect(() => {
     if (!product) return;
@@ -46,10 +49,15 @@ export function ProductModal({
 
   if (!product) return null;
 
-  const variants = product.variants ?? [];
   const hasVariants = variants.length > 1;
-  const selectedVariant = hasVariants ? variants[variantIndex] : variants[0];
+  const safeSlideIndex = slides.length > 0 ? Math.min(slideIndex, slides.length - 1) : 0;
+  const selectedVariant = slides[safeSlideIndex]?.variant ?? variants[0];
   const estimatedTotal = formatUsd(product.price * quantity);
+
+  const handleSelectVariant = (variantId: string) => {
+    const firstSlideIdx = slides.findIndex((slide) => slide.variant.id === variantId);
+    if (firstSlideIdx >= 0) setSlideIndex(firstSlideIdx);
+  };
 
   return (
     <div
@@ -60,7 +68,7 @@ export function ProductModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-canvas border border-hairline shadow-2xl grid grid-cols-1 md:grid-cols-2"
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-canvas border border-hairline shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -72,14 +80,17 @@ export function ProductModal({
           <X className="w-4 h-4" />
         </button>
 
+        <div className="grid grid-cols-1 md:grid-cols-2">
+
         {/* Left: Swipeable colour gallery or single photo */}
         <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[540px] bg-surface-subtle overflow-hidden">
-          {hasVariants ? (
+          {slides.length > 1 ? (
             <ProductGallery
               product={product}
               variants={variants}
-              activeIndex={variantIndex}
-              onSelectIndex={setVariantIndex}
+              slides={slides}
+              activeIndex={safeSlideIndex}
+              onSelectIndex={setSlideIndex}
               priority
               size="modal"
             />
@@ -133,15 +144,15 @@ export function ProductModal({
                 role="radiogroup"
                 aria-label={`Select ${product.name} colour`}
               >
-                {variants.map((variant, idx) => {
-                  const isSelected = idx === variantIndex;
+                {variants.map((variant) => {
+                  const isSelected = variant.id === selectedVariant.id;
                   return (
                     <button
                       key={variant.id}
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      onClick={() => setVariantIndex(idx)}
+                      onClick={() => handleSelectVariant(variant.id)}
                       className={`inline-flex items-center gap-2 h-9 px-3 text-xs font-medium rounded-sm border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-seafoam-tint border-seafoam-ink text-soft-black font-semibold'
@@ -235,6 +246,69 @@ export function ProductModal({
             </p>
           </div>
         </div>
+        </div>
+
+        {/* Dedicated Design Details section placed below main product information (strictly outside carousel) */}
+        {(() => {
+          const activeDetailImage =
+            selectedVariant?.designDetailImage ?? product.designDetailImage;
+          const activeDesignDetails =
+            selectedVariant?.designDetails ?? product.designDetails;
+          if (!activeDetailImage && !(activeDesignDetails?.length)) return null;
+
+          return (
+            <section
+              aria-labelledby="product-design-details-heading"
+              className="border-t border-hairline bg-surface-subtle/60 p-6 sm:p-8"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+                <h3
+                  id="product-design-details-heading"
+                  className="font-display text-2xl sm:text-3xl font-semibold tracking-[0.02em] text-soft-black"
+                >
+                  Design Details
+                </h3>
+                {selectedVariant?.designDetails && (
+                  <span className="text-xs font-medium text-seafoam-ink">
+                    {selectedVariant.colorName}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
+                {activeDetailImage && (
+                  <div className="md:col-span-6">
+                    <div className="relative w-full aspect-[3/4] max-w-md mx-auto overflow-hidden bg-canvas border border-hairline">
+                      <img
+                        src={activeDetailImage.imageUrl}
+                        alt={activeDetailImage.imageAlt}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className={`w-full h-full ${
+                          activeDetailImage.imageClassName ?? 'object-contain object-center bg-canvas'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {activeDesignDetails && activeDesignDetails.length > 0 && (
+                  <div className={activeDetailImage ? 'md:col-span-6' : 'md:col-span-12'}>
+                    <ul className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-ink-body">
+                      {activeDesignDetails.map((line) => (
+                        <li key={line} className="flex items-start gap-3">
+                          <span className="mt-2.5 w-2.5 h-0.5 bg-seafoam shrink-0" aria-hidden="true" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })()}
       </div>
     </div>
   );

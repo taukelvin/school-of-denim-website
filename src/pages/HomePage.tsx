@@ -23,6 +23,7 @@ const CATEGORY_LINKS: Array<{ category: ProductCategory; label: string; note: st
   { category: 'Jeans', label: 'Jeans', note: '$15 · Wide-leg cargo · 4 colours' },
   { category: 'Jorts', label: 'Jorts', note: '$15 · Wide-leg cargo · 4 colours' },
   { category: 'Cargo Denim', label: 'Cargo Denim', note: '$15 · Jeans & jorts · 4 colours' },
+  { category: 'Jackets', label: 'Jackets', note: '$20 · Denim jacket · 2 colours' },
 ];
 
 export function HomePage({
@@ -54,15 +55,18 @@ export function HomePage({
         </div>
 
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16 lg:pb-20 pt-28">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="text-xs sm:text-sm text-canvas/90 mb-3 tracking-[0.04em]">
               <span>{BRAND_INFO.location}</span>
               <span className="mx-2 text-seafoam" aria-hidden="true">·</span>
               <span>Independent denim label</span>
             </p>
-            <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[0.02em] text-canvas [text-wrap:balance]">
-              Built from denim. Cut for individuality.
+            <h1 className="font-display text-[clamp(2.85rem,8vw,6rem)] font-semibold leading-[0.94] tracking-[0.02em] text-canvas [text-wrap:balance]">
+              {BRAND_INFO.name}
             </h1>
+            <p className="mt-3 font-display text-[clamp(1.4rem,2.8vw,2.25rem)] font-medium leading-[1.12] tracking-[0.02em] text-canvas/90 [text-wrap:balance]">
+              Built from denim. Cut for individuality.
+            </p>
             <p className="mt-5 text-sm sm:text-base leading-relaxed text-canvas/90 max-w-xl">
               Original jeans, jorts, patchwork garments, two-piece sets, and custom denim reconstruction designed and tailored by Andile Khumalo.
             </p>
@@ -108,12 +112,12 @@ export function HomePage({
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-4xl">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
           {featured.map((product, index) => (
             <ProductCard
               key={product.id}
               product={product}
-              priority={index < 2}
+              priority={index < 4}
               onView={onViewProduct}
               onAddToBag={onAddToBag}
               onWhatsApp={onWhatsAppProduct}
@@ -124,7 +128,7 @@ export function HomePage({
         {/* Clean Category Navigation Strip */}
         <div className="mt-14 pt-10 border-t border-hairline">
           <p className="text-xs font-medium text-ink-muted mb-5">Browse by category</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {CATEGORY_LINKS.map((item) => (
               <Link
                 key={item.category}
