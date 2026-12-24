@@ -1,5 +1,15 @@
 export type ProductCategory = 'Jeans' | 'Jorts' | 'Cargo Denim' | 'Jackets' | 'Wide-Leg Jeans';
 
+export type ProductDepartment = 'Men' | 'Women';
+
+export type DepartmentFilter = 'All' | ProductDepartment;
+
+export const PRIMARY_DEPARTMENT_LINKS: Array<{ value: DepartmentFilter; label: string }> = [
+  { value: 'Men', label: 'MEN' },
+  { value: 'Women', label: 'WOMEN' },
+  { value: 'All', label: 'ALL CLOTHING' },
+];
+
 export interface ProductGalleryImage {
   /** Original uploaded product photograph for this colour variation. */
   imageUrl: string;
@@ -46,6 +56,8 @@ export interface Product {
   category: ProductCategory;
   /** All filter categories this design belongs to (prevents duplicate product records). */
   categories: ProductCategory[];
+  /** Primary shopping departments this design belongs to (supports Men-only, Women-only, or unisex). */
+  departments: ProductDepartment[];
   /** Exact USD selling price matching the School of Denim WhatsApp Business catalogue. */
   price: number;
   priceLabel: string;
@@ -110,6 +122,7 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     name: 'Wide-Leg Cargo Jeans',
     category: 'Cargo Denim',
     categories: ['Cargo Denim', 'Jeans'],
+    departments: ['Men', 'Women'],
     silhouette: 'Wide-Leg Jeans',
     price: 15,
     priceLabel: '$15.00',
@@ -183,6 +196,7 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     name: 'Wide-Leg Cargo Jorts',
     category: 'Cargo Denim',
     categories: ['Cargo Denim', 'Jorts'],
+    departments: ['Men', 'Women'],
     silhouette: 'Wide-Leg Jorts',
     price: 15,
     priceLabel: '$15.00',
@@ -244,6 +258,7 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     name: 'Denim Jacket',
     category: 'Jackets',
     categories: ['Jackets'],
+    departments: ['Men', 'Women'],
     silhouette: 'Denim Jacket',
     price: 20,
     priceLabel: '$20.00',
@@ -307,6 +322,7 @@ export const CATALOGUE_PRODUCTS: Product[] = [
     name: 'Two-Tone Patchwork Wide-Leg Jeans',
     category: 'Wide-Leg Jeans',
     categories: ['Wide-Leg Jeans', 'Jeans'],
+    departments: ['Men', 'Women'],
     silhouette: 'Wide-Leg Jeans',
     price: 20,
     priceLabel: '$20.00',

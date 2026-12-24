@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import {
   CATALOGUE_PRODUCTS,
   CATEGORY_FILTERS,
+  PRIMARY_DEPARTMENT_LINKS,
   WHATSAPP_PRICE_GUIDE,
+  type DepartmentFilter,
   type Product,
   type ProductCategory,
   type ProductVariant,
@@ -28,6 +30,14 @@ function parseCategoryParam(value: string | null): 'All' | ProductCategory {
   return match ?? 'All';
 }
 
+function parseDepartmentParam(value: string | null): DepartmentFilter {
+  if (!value) return 'All';
+  const normalized = value.toLowerCase();
+  if (normalized === 'men') return 'Men';
+  if (normalized === 'women') return 'Women';
+  return 'All';
+}
+
 export function ShopPage({
   onViewProduct,
   onAddToBag,
@@ -35,18 +45,33 @@ export function ShopPage({
   onGeneralWhatsApp,
 }: ShopPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const activeDepartment = parseDepartmentParam(searchParams.get('collection'));
   const activeCategory = parseCategoryParam(searchParams.get('category'));
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [cargoFilter, setCargoFilter] = useState<CargoFilter>('All');
 
-  const handleCategoryChange = (cat: 'All' | ProductCategory) => {
-    if (cat === 'All') {
-      searchParams.delete('category');
-      setSearchParams(searchParams, { replace: true });
+  const handleDepartmentChange = (dept: DepartmentFilter) => {
+    const next = new URLSearchParams(searchParams);
+    if (dept === 'All') {
+      next.delete('collection');
+      next.delete('category');
+      setCargoFilter('All');
+      setSearchQuery('');
     } else {
-      setSearchParams({ category: cat }, { replace: true });
+      next.set('collection', dept.toLowerCase());
     }
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleCategoryChange = (cat: 'All' | ProductCategory) => {
+    const next = new URLSearchParams(searchParams);
+    if (cat === 'All') {
+      next.delete('category');
+    } else {
+      next.set('category', cat);
+    }
+    setSearchParams(next, { replace: true });
     if (cat !== 'Cargo Denim') {
       setCargoFilter('All');
     }
@@ -55,6 +80,8 @@ export function ShopPage({
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const list = CATALOGUE_PRODUCTS.filter((item) => {
+      const matchesDept =
+        activeDepartment === 'All' || item.departments.includes(activeDepartment);
       const matchesCat =
         activeCategory === 'All' || item.categories.includes(activeCategory);
       const matchesCargoSub =
@@ -65,10 +92,11 @@ export function ShopPage({
         !query ||
         item.name.toLowerCase().includes(query) ||
         item.categories.some((c) => c.toLowerCase().includes(query)) ||
+        item.departments.some((d) => d.toLowerCase().includes(query)) ||
         (item.silhouette?.toLowerCase().includes(query) ?? false) ||
         (item.variants?.some((v) => v.colorName.toLowerCase().includes(query)) ?? false) ||
         item.summary.toLowerCase().includes(query);
-      return matchesCat && matchesCargoSub && matchesQuery;
+      return matchesDept && matchesCat && matchesCargoSub && matchesQuery;
     });
 
     if (sortBy === 'price-asc') {
@@ -78,7 +106,7 @@ export function ShopPage({
       return [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [activeCategory, cargoFilter, searchQuery, sortBy]);
+  }, [activeDepartment, activeCategory, cargoFilter, searchQuery, sortBy]);
 
   const totalColourOptions = useMemo(
     () =>
@@ -117,34 +145,76 @@ export function ShopPage({
         </button>
       </div>
 
-      {/* Filter & Search Toolbar */}
-      <div className="py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Category filter tabs */}
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
-          role="tablist"
-          aria-label="Filter by product category"
-        >
-          {CATEGORY_FILTERS.map((cat) => {
-            const isActive = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleCategoryChange(cat)}
-                className={`h-10 px-4 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-seafoam text-soft-black font-semibold'
-                    : 'bg-canvas text-ink-muted hover:text-soft-black hover:bg-seafoam-tint border border-hairline'
+      {/* Primary Catalogue Navigation (MEN / WOMEN / ALL CLOTHING) — visually separate above CATEGORIES */}
+      <nav
+        aria-label="Primary catalogue navigation"
+        className="w-full border-b border-hairline"
+      >
+        {PRIMARY_DEPARTMENT_LINKS.map((link, index) => {
+          const isActive =
+            link.value === 'All'
+              ? activeDepartment === 'All' && activeCategory === 'All' && !searchQuery
+              : activeDepartment === link.value;
+          return (
+            <button
+              key={link.value}
+              type="button"
+              onClick={() => handleDepartmentChange(link.value)}
+              aria-pressed={isActive}
+              className={`group w-full flex items-center justify-between gap-4 py-4 sm:py-5 text-left uppercase tracking-[0.08em] text-sm sm:text-base transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-seafoam-ink ${
+                index > 0 ? 'border-t border-hairline' : ''
+              } ${
+                isActive
+                  ? 'bg-seafoam-tint text-soft-black font-semibold pl-4 pr-3 sm:pl-5 sm:pr-4 border-l-2 border-l-seafoam'
+                  : 'text-soft-black font-medium px-1 sm:px-2 hover:bg-surface-subtle'
+              }`}
+            >
+              <span>{link.label}</span>
+              <ArrowRight
+                className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
+                  isActive ? 'text-seafoam-ink' : 'text-ink-muted group-hover:text-soft-black'
                 }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
+                aria-hidden="true"
+              />
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Distinct CATEGORIES Section */}
+      <div className="pt-8 pb-6 space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+          Categories
+        </h2>
+
+        {/* Filter & Search Toolbar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Category filter tabs */}
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
+            role="tablist"
+            aria-label="Filter by product category"
+          >
+            {CATEGORY_FILTERS.map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleCategoryChange(cat)}
+                  className={`h-10 px-4 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-seafoam text-soft-black font-semibold'
+                      : 'bg-canvas text-ink-muted hover:text-soft-black hover:bg-seafoam-tint border border-hairline'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
 
         {/* Search + Sort */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -184,6 +254,7 @@ export function ShopPage({
             <option value="price-desc">Price: High to Low</option>
           </select>
         </div>
+        </div>
       </div>
 
       {/* Silhouette sub-filter when Cargo Denim is selected */}
@@ -217,6 +288,7 @@ export function ShopPage({
 
       {/* Accurate count line */}
       <p className="text-xs text-ink-muted mb-6 font-mono tabular-nums">
+        {activeDepartment !== 'All' ? `${activeDepartment.toUpperCase()} · ` : ''}
         {filteredProducts.length} {filteredProducts.length === 1 ? 'design' : 'designs'}
         {totalColourOptions > filteredProducts.length
           ? ` · ${totalColourOptions} colour options`
@@ -228,15 +300,11 @@ export function ShopPage({
         <div className="py-20 text-center bg-canvas border border-hairline">
           <p className="text-base font-medium text-soft-black mb-2">No matching designs found</p>
           <p className="text-sm text-ink-muted mb-6">
-            Try another search term or switch back to all categories.
+            Try another search term or switch back to all clothing.
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setCargoFilter('All');
-              handleCategoryChange('All');
-            }}
+            onClick={() => handleDepartmentChange('All')}
             className="h-10 px-5 text-sm font-semibold text-soft-black bg-seafoam hover:bg-seafoam-hover rounded-sm transition-colors cursor-pointer"
           >
             Reset filters
