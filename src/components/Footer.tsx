@@ -164,6 +164,18 @@ export function Footer({ onGeneralWhatsApp }: FooterProps) {
             <span>Founder: {BRAND_INFO.founder}</span>
           </p>
         </div>
+
+        <p className="mt-4 pt-4 border-t border-white/[0.08] text-[11px] text-canvas/60 text-left sm:text-center">
+          Website designed by{' '}
+          <a
+            href="https://www.aphrotrix.co.zw"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-canvas/75 hover:text-seafoam underline underline-offset-2 decoration-white/25 hover:decoration-seafoam transition-colors"
+          >
+            Aphrotrix
+          </a>
+        </p>
       </div>
       </div>
     </footer>
